@@ -22,7 +22,7 @@ Regia Schermo alterna su un unico schermo la diretta di Rai News 24 e gli impegn
 
 ### Come si usa
 
-1. Scarica il repository e apri la cartella `dirigenti/regia-schermo`.
+1. Scarica [lo ZIP](https://github.com/AI-Scuola/regia-schermo/archive/refs/heads/main.zip), estrailo e apri la cartella.
 2. Fai doppio clic su `Avvia Regia.bat`. Al primo avvio scarica i componenti necessari, poi apre il pannello nel browser.
 3. Collega lo schermo esterno, premi Windows+P e scegli "Estendi".
 4. Nel pannello premi "Apri a tutto schermo".
@@ -59,6 +59,10 @@ Il software non contiene né registra trasmissioni: riproduce la diretta dai ser
 
 `npm install`, poi `npm start` per avviare e `npm test` per i test. La porta predefinita è 4321 e si cambia con la variabile `PORT`.
 
+Dopo aver clonato il repo, un doppio clic su `Attiva sincronizzazione.bat` allinea ogni commit con GitHub e blocca i file che sembrano riservati.
+
+Fa parte di [AI a Scuola](https://github.com/AI-Scuola/aiascuola), la raccolta di software per le scuole.
+
 ## English
 
 Regia Schermo ("screen director") alternates the Rai News 24 live stream and the events of a Google calendar on a single screen, with graphics designed to be read from a distance. It suits, for example, a monitor in a school lobby or staff room. The interface is in Italian.
@@ -79,7 +83,7 @@ Regia Schermo ("screen director") alternates the Rai News 24 live stream and the
 
 ### How to use it
 
-1. Download the repository and open the `dirigenti/regia-schermo` folder.
+1. Download [the ZIP](https://github.com/AI-Scuola/regia-schermo/archive/refs/heads/main.zip), extract it and open the folder.
 2. Double-click `Avvia Regia.bat`. The first run downloads the required components, then opens the control panel in your browser.
 3. Connect the external screen, press Windows+P and choose "Extend".
 4. In the panel, press "Apri a tutto schermo" (open full screen).
@@ -115,3 +119,7 @@ The software neither contains nor records broadcasts: it plays the live stream f
 ### For developers
 
 Run `npm install`, then `npm start` to launch and `npm test` for the tests. The default port is 4321; change it with the `PORT` variable.
+
+After cloning, double-click `Attiva sincronizzazione.bat` to sync every commit with GitHub and block files that look confidential.
+
+Part of [AI a Scuola](https://github.com/AI-Scuola/aiascuola), a collection of software for schools.
