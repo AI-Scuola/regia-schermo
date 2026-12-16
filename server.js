@@ -4,7 +4,7 @@ import path from 'node:path';
 import { spawn, execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
-import { parseCalendar, demoEvents } from './calendar.js';
+import { leggiCalendario, linkFoglio, impegniDiEsempio, chiaveGiorno } from './foglio.js';
 
 // Nella versione .exe i file dell'app sono dentro l'eseguibile e i dati stanno accanto a esso.
 const sea = process.getBuiltinModule?.('node:sea');
@@ -17,14 +17,15 @@ const CONFIG_FILE = path.join(DATA, 'config.json');
 const TV_RELINKER = 'https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=1&output=16';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0 Safari/537.36';
 const CALENDAR_REFRESH = 5 * 60_000;
+const COPIA = path.join(DATA, 'foglio.csv'); // ultima versione letta: serve se manca la rete
 
 // ---------- Configurazione ----------
 fs.mkdirSync(DATA, { recursive: true });
 const config = {
   tvSeconds: 300, calSeconds: 60,
   audio: 'tv',           // 'tv' = solo quando si vede la TV, 'sempre', 'muto'
-  volume: 80, title: '',
-  calendars: [],         // { id, name, url }
+  volume: 80,
+  foglio: null,          // { id, gid } del foglio Google
 };
 if (fs.existsSync(CONFIG_FILE)) Object.assign(config, JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8')));
 const saveConfig = () => fs.writeFileSync(CONFIG_FILE, JSON.stringify(config, null, 2));
@@ -47,48 +48,54 @@ function switchScene() {
 }
 
 // ---------- Calendario ----------
-let events = demoEvents(), calendarStatus = {}, refreshing = 0;
+let events = impegniDiEsempio(), calendarStatus = { source: 'esempio' }, refreshing = 0;
 
-async function refreshCalendars() {
-  const run = ++refreshing;
-  const now = new Date();
-  if (!config.calendars.length) {
-    events = demoEvents(now);
-    calendarStatus = {};
-  } else {
-    const from = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const to = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 6);
-    const status = {}, old = events;
-    const lists = await Promise.all(config.calendars.map(async c => {
-      try {
-        const r = await fetch(c.url, { signal: AbortSignal.timeout(20_000) });
-        if (!r.ok) throw new Error(r.status === 404 ? 'Indirizzo non trovato: ricopialo da Google Calendar' : `Google ha risposto ${r.status}`);
-        const list = parseCalendar(await r.text(), from, to);
-        status[c.id] = { ok: true, count: list.length, at: Date.now() };
-        return list.map(e => ({ ...e, calId: c.id }));
-      } catch (err) {
-        // Senza rete si tengono gli ultimi impegni letti.
-        const network = err.name === 'TimeoutError' || err.message === 'fetch failed';
-        status[c.id] = { ok: false, error: network ? 'Google Calendar non raggiungibile' : err.message };
-        return old.filter(e => e.calId === c.id);
-      }
-    }));
-    if (run !== refreshing) return; // nel frattempo è partita una lettura più recente
-    events = lists.flat().map(e => ({ ...e, cal: config.calendars.findIndex(c => c.id === e.calId) }));
-    calendarStatus = status;
+/** Legge il foglio senza accesso: deve essere visibile a chiunque abbia il link. */
+async function scaricaFoglio({ id, gid }) {
+  let r;
+  try {
+    r = await fetch(`https://docs.google.com/spreadsheets/d/${id}/export?format=csv&gid=${gid}`, { signal: AbortSignal.timeout(20_000) });
+  } catch { throw new Error('Google Fogli non raggiungibile'); }
+  if (r.status === 401 || r.status === 403 || (r.ok && !r.headers.get('content-type')?.startsWith('text/csv'))) {
+    throw new Error('Il foglio è riservato: va condiviso con “Chiunque abbia il link: Visualizzatore”');
   }
-  events.sort((a, b) => a.start.localeCompare(b.start));
-  pushEvents();
-  pushState();
+  if (!r.ok) throw new Error(r.status === 404 ? 'Foglio non trovato: ricontrolla il link' : `Google ha risposto ${r.status}`);
+  return r.text();
 }
 
-/** Accetta solo indirizzi iCal di Google Calendar. */
-function checkCalendarUrl(value) {
-  let u;
-  try { u = new URL(String(value).trim().replace(/^webcal:/i, 'https:')); } catch { return null; }
-  const ok = u.protocol === 'https:' && u.hostname === 'calendar.google.com'
-    && u.pathname.startsWith('/calendar/ical/') && u.pathname.endsWith('.ics');
-  return ok ? u.href : null;
+/** Allo schermo arrivano solo i giorni che servono: oggi, domani e il successivo per il cambio di mezzanotte. */
+function prossimiGiorni(impegni) {
+  const ora = new Date();
+  const giorni = [0, 1, 2].map(n => chiaveGiorno(new Date(ora.getFullYear(), ora.getMonth(), ora.getDate() + n)));
+  return impegni.filter(e => giorni.includes(e.date))
+    .sort((x, y) => (x.start ?? '99').localeCompare(y.start ?? '99') || (x.end ?? '').localeCompare(y.end ?? ''));
+}
+
+async function refreshCalendar() {
+  const run = ++refreshing;
+  let status = { source: 'esempio' }, error = null, impegni = null;
+  if (config.foglio) {
+    try {
+      const csv = await scaricaFoglio(config.foglio);
+      impegni = leggiCalendario(csv);
+      if (run !== refreshing) return; // nel frattempo è partita una lettura più recente
+      fs.writeFileSync(COPIA, csv);
+      status = { source: 'foglio', at: Date.now() };
+    } catch (err) { error = err.message; }
+  }
+  if (run !== refreshing) return;
+  if (!impegni && fs.existsSync(COPIA)) {
+    try {
+      impegni = leggiCalendario(fs.readFileSync(COPIA, 'utf8'));
+      status = { source: 'copia', at: fs.statSync(COPIA).mtimeMs };
+    } catch (err) { error ??= err.message; }
+  }
+  // Con un foglio collegato ma illeggibile non si mostrano impegni finti.
+  if (!impegni && config.foglio) { impegni = []; status = { source: 'nessuno' }; }
+  events = prossimiGiorni(impegni ?? impegniDiEsempio());
+  calendarStatus = { ...status, error, count: impegni?.length ?? 0 };
+  pushEvents();
+  pushState();
 }
 
 // ---------- TV ----------
@@ -149,10 +156,8 @@ function publicState() {
   return {
     scene, mode, until, now: Date.now(),
     tvSeconds: config.tvSeconds, calSeconds: config.calSeconds,
-    audio: config.audio, volume: config.volume, title: config.title,
-    demo: !config.calendars.length,
-    // L'indirizzo segreto non esce mai dal server.
-    calendars: config.calendars.map(c => ({ id: c.id, name: c.name, status: calendarStatus[c.id] ?? null })),
+    audio: config.audio, volume: config.volume,
+    calendar: { linked: !!config.foglio, ...calendarStatus },
     displays: displays.length, tv: displays[0]?.tv ?? null,
   };
 }
@@ -162,7 +167,7 @@ const pushState = () => broadcast('state', publicState());
 const pushEvents = () => broadcast('events', events);
 
 // ---------- HTTP ----------
-const FONT = 'node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-standard-normal.woff2';
+const FONT = 'node_modules/@fontsource/titillium-web/files/titillium-web-latin-';
 const files = {
   '/': ['public/pannello.html', 'text/html; charset=utf-8'],
   '/schermo': ['public/schermo.html', 'text/html; charset=utf-8'],
@@ -171,7 +176,8 @@ const files = {
   '/pannello.css': ['public/pannello.css', 'text/css; charset=utf-8'],
   '/pannello.js': ['public/pannello.js', 'text/javascript; charset=utf-8'],
   '/hls.js': ['node_modules/hls.js/dist/hls.min.js', 'text/javascript; charset=utf-8'],
-  '/font.woff2': [FONT, 'font/woff2'],
+  '/logo.png': ['public/logo.png', 'image/png'],
+  ...Object.fromEntries([400, 600, 700].map(p => [`/font-${p}.woff2`, [`${FONT}${p}-normal.woff2`, 'font/woff2']])),
 };
 const allowedHosts = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`]);
 
@@ -192,7 +198,6 @@ const actions = {
       if (!['tv', 'sempre', 'muto'].includes(b.audio)) throw new UserError('Audio: valore non valido');
       next.audio = b.audio;
     }
-    if ('title' in b) next.title = String(b.title).trim().slice(0, 60);
     const timing = ['tvSeconds', 'calSeconds'].some(k => k in next && next[k] !== config[k]);
     Object.assign(config, next);
     saveConfig();
@@ -210,20 +215,30 @@ const actions = {
     mode = 'auto';
     switchScene();
   },
-  async '/api/calendars/add'(b) {
-    const url = checkCalendarUrl(b.url);
-    if (!url) throw new UserError('Serve l’indirizzo in formato iCal di Google Calendar, quello che finisce con .ics');
-    if (config.calendars.some(c => c.url === url)) throw new UserError('Questo calendario è già collegato');
-    config.calendars.push({ id: randomUUID(), name: String(b.name || '').trim().slice(0, 40) || `Calendario ${config.calendars.length + 1}`, url });
+  async '/api/calendar/link'(b) {
+    const foglio = linkFoglio(b.url);
+    if (!foglio) throw new UserError('Serve il link di un foglio Google, quello che inizia con https://docs.google.com/spreadsheets/');
+    // La copia di un altro foglio non deve restare in onda.
+    if (config.foglio && config.foglio.id !== foglio.id) fs.rmSync(COPIA, { force: true });
+    config.foglio = foglio;
     saveConfig();
-    await refreshCalendars();
+    await refreshCalendar();
   },
-  async '/api/calendars/remove'(b) {
-    config.calendars = config.calendars.filter(c => c.id !== b.id);
+  async '/api/calendar/copy'(b) {
+    const csv = String(b.csv ?? '');
+    let impegni;
+    try { impegni = leggiCalendario(csv); } catch (err) { throw new UserError(err.message); }
+    if (!impegni.length) throw new UserError('Nel file non ci sono impegni');
+    fs.writeFileSync(COPIA, csv);
+    await refreshCalendar();
+  },
+  async '/api/calendar/unlink'() {
+    config.foglio = null;
+    fs.rmSync(COPIA, { force: true });
     saveConfig();
-    await refreshCalendars();
+    await refreshCalendar();
   },
-  '/api/calendars/refresh': () => refreshCalendars(),
+  '/api/calendar/refresh': () => refreshCalendar(),
   '/api/screen/open': b => openScreen(b.index),
   '/api/screen/close': () => closeScreen(),
   '/api/report'(b) {
@@ -236,7 +251,7 @@ async function readJson(req) {
   let body = '';
   for await (const chunk of req) {
     body += chunk;
-    if (body.length > 20_000) throw new UserError('Richiesta troppo grande');
+    if (body.length > 1_000_000) throw new UserError('Richiesta troppo grande');
   }
   try { return JSON.parse(body || '{}') ?? {}; } catch { throw new UserError('Richiesta non valida'); }
 }
@@ -298,6 +313,6 @@ server.listen(PORT, '127.0.0.1', () => {
   console.log(`\n  Regia Schermo è attiva.\n\n  Pannello:  http://localhost:${PORT}/\n  Schermo:   http://localhost:${PORT}/schermo\n\n  Per spegnere tutto chiudi questa finestra.\n`);
   openPanel();
   schedule();
-  refreshCalendars();
-  setInterval(refreshCalendars, CALENDAR_REFRESH);
+  refreshCalendar();
+  setInterval(refreshCalendar, CALENDAR_REFRESH);
 });

@@ -34,20 +34,18 @@ function show() {
   }
   setValue($('audio'), state.audio);
   setValue($('volume'), state.volume);
-  setValue($('title'), state.title);
-  $('calendars').replaceChildren(...(state.calendars.length ? state.calendars.map(c => {
-    const li = document.createElement('li'), info = document.createElement('div'), small = document.createElement('small');
-    const s = c.status;
-    small.textContent = !s ? 'Lettura in corso…' : s.ok ? `Collegato: ${s.count === 1 ? '1 impegno' : `${s.count} impegni`} nei prossimi giorni` : s.error;
-    small.classList.toggle('bad', !!s && !s.ok);
-    info.append(c.name, small);
-    const del = document.createElement('button');
-    del.textContent = 'Scollega';
-    del.setAttribute('aria-label', `Scollega ${c.name}`);
-    del.onclick = () => post('/api/calendars/remove', { id: c.id });
-    li.append(info, del);
-    return li;
-  }) : [Object.assign(document.createElement('li'), { textContent: 'Nessun calendario collegato: lo schermo mostra impegni di esempio.' })]));
+  const c = state.calendar;
+  const when = c.at && new Date(c.at).toLocaleString('it-IT', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  $('cal-status').textContent = {
+    esempio: 'Nessun foglio collegato: lo schermo mostra impegni di esempio.',
+    foglio: `Foglio collegato: ${c.count === 1 ? "un impegno" : `${c.count} impegni`}, letti il ${when}.`,
+    copia: `In uso la copia del ${when}: ${c.count === 1 ? "un impegno" : `${c.count} impegni`}.`,
+    nessuno: 'Foglio collegato, ma non ancora leggibile.',
+  }[c.source];
+  $('cal-error').textContent = c.error ?? '';
+  $('cal-error').hidden = !c.error;
+  $('refresh').hidden = !c.linked;
+  $('unlink').hidden = c.source === 'esempio';
   tick();
 }
 function tick() {
@@ -74,14 +72,17 @@ for (const f of $$('fieldset')) f.onchange = async () => {
 };
 $('audio').onchange = e => post('/api/settings', { audio: e.target.value });
 $('volume').onchange = e => post('/api/settings', { volume: e.target.value });
-$('title').onchange = e => post('/api/settings', { title: e.target.value });
 
-$('add').onsubmit = async e => {
+$('sheet').onsubmit = async e => {
   e.preventDefault();
-  const button = e.target.querySelector('button');
-  button.disabled = true;
-  if (await post('/api/calendars/add', { name: $('cal-name').value, url: $('cal-url').value })) e.target.reset();
-  button.disabled = false;
+  if (await post('/api/calendar/link', { url: $('url').value })) e.target.reset();
+};
+$('refresh').onclick = () => post('/api/calendar/refresh');
+$('unlink').onclick = () => post('/api/calendar/unlink');
+$('copy').onchange = async e => {
+  const file = e.target.files[0];
+  if (file) await post('/api/calendar/copy', { csv: await file.text() });
+  e.target.value = '';
 };
 
 async function loadScreens() {

@@ -11,24 +11,22 @@
 
 <main id="cal" class="on">
   <div id="stage">
-    <div id="sun"></div>
     <header>
-      <div>
-        <p id="title"></p>
-        <h1 id="date"></h1>
-        <ul id="allday"></ul>
-      </div>
+      <img src="/logo.png" alt="Liceo Norberto Rosa">
+      <p id="demo" hidden>Impegni di esempio</p>
       <time id="clock"></time>
     </header>
-    <section id="hero">
-      <p id="when"></p>
-      <h2 id="what"></h2>
-      <p id="where"></p>
+    <section id="today">
+      <svg width="1430" height="930" fill="none" stroke-width="46" aria-hidden="true"><path d="M760 930V420a330 330 0 0 1 660 0V930M870 930V420a220 220 0 0 1 440 0V930M980 930V420a110 110 0 0 1 220 0V930"/></svg>
+      <h1><b>Oggi</b> <span id="today-date"></span></h1>
+      <div id="hero"></div>
+      <ul id="later"></ul>
     </section>
-    <section id="day"></section>
-    <div id="ground"></div>
-    <section id="next"></section>
-    <p id="demo" hidden>Impegni di esempio</p>
+    <section id="tomorrow">
+      <h2>Domani</h2>
+      <p id="tomorrow-date"></p>
+      <ul id="tomorrow-list"></ul>
+    </section>
   </div>
 </main>
 

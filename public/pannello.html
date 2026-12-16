@@ -58,24 +58,24 @@
   </section>
 
   <section>
-    <h2>Google Calendar</h2>
-    <ul id="calendars"></ul>
-    <form id="add">
-      <label>Nome <input id="cal-name" maxlength="40" placeholder="Per esempio: Impegni scuola"></label>
-      <label>Indirizzo segreto in formato iCal
-        <input id="cal-url" type="password" autocomplete="off" required placeholder="https://calendar.google.com/calendar/ical/…/basic.ics"></label>
-      <button class="primary">Collega calendario</button>
+    <h2>Calendario da Google Fogli</h2>
+    <p id="cal-status" role="status"></p>
+    <p id="cal-error" role="status" hidden></p>
+    <form id="sheet">
+      <label>Link del foglio, aperto sulla scheda del calendario
+        <input id="url" type="url" autocomplete="off" required placeholder="https://docs.google.com/spreadsheets/d/…/edit#gid=…"></label>
+      <div class="row">
+        <button class="primary">Collega foglio</button>
+        <button type="button" id="refresh">Aggiorna adesso</button>
+        <button type="button" id="unlink">Scollega</button>
+      </div>
     </form>
     <details>
-      <summary>Dove trovo l’indirizzo?</summary>
-      <ol>
-        <li>Apri Google Calendar dal computer.</li>
-        <li>Passa sul nome del calendario a sinistra, premi i tre puntini e scegli “Impostazioni e condivisione”.</li>
-        <li>In fondo, sotto “Integra calendario”, copia “Indirizzo segreto in formato iCal”.</li>
-      </ol>
-      <p>Chi ha questo indirizzo può leggere il calendario. Qui resta salvato solo su questo computer.</p>
+      <summary>Il foglio è riservato o non si legge?</summary>
+      <p>L’app legge il foglio senza modificarlo, ogni 5 minuti. Perché ci riesca, chi lo gestisce deve condividerlo con “Chiunque abbia il link: Visualizzatore”.</p>
+      <p>In alternativa puoi usare una copia: nel foglio scegli File, Scarica, “Valori separati da virgola (.csv)” e caricala qui. La copia non si aggiorna da sola.</p>
+      <label class="file">Copia del foglio in CSV <input id="copy" type="file" accept=".csv,text/csv"></label>
     </details>
-    <label class="title">Titolo sopra la data (facoltativo) <input id="title" maxlength="60"></label>
   </section>
 </main>
 <p id="toast" role="alert" hidden></p>

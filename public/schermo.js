@@ -14,9 +14,9 @@ const slats = open => {
   return `polygon(${points.join(',')})`;
 };
 const transitions = {
-  sole: {
-    hidden: { clipPath: 'circle(0% at var(--sx) var(--sy))' },
-    shown: { clipPath: 'circle(150% at var(--sx) var(--sy))' },
+  cerchio: {
+    hidden: { clipPath: 'circle(0% at 50% 50%)' },
+    shown: { clipPath: 'circle(75% at 50% 50%)' },
   },
   lamelle: { hidden: { clipPath: slats(false) }, shown: { clipPath: slats(true) } },
   scorrimento: {
@@ -29,7 +29,7 @@ const transitions = {
   },
 };
 // Le posizioni pari e dispari si scambiano, così ognuna si vede sia in entrata sia in uscita.
-const ORDER = ['sole', 'lamelle', 'scorrimento', 'diagonale', 'lamelle', 'sole', 'diagonale', 'scorrimento'];
+const ORDER = ['cerchio', 'lamelle', 'scorrimento', 'diagonale', 'lamelle', 'cerchio', 'diagonale', 'scorrimento'];
 let calShown = true, turn = 0, running = [];
 
 function showCalendar(show) {
@@ -122,158 +122,126 @@ setInterval(() => {
 }, 1000);
 
 // ---------- Calendario ----------
-const HOUR = 3600e3;
 const pad = n => String(n).padStart(2, '0');
 const hhmm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const dayKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-const cap = s => s[0].toUpperCase() + s.slice(1);
-const el = (tag, cls, text) => {
+const longDate = d => d.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
+const minutes = t => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
+const el = (tag, text, cls) => {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
   if (text != null) e.textContent = text;
   return e;
 };
-const color = e => `c${Math.max(0, e.cal ?? 0) % 5}`;
+const row = (...children) => { const li = el('li'); li.append(...children); return li; };
 
-function inWords(ms) {
-  const min = Math.max(1, Math.round(ms / 60000));
-  if (min < 60) return min === 1 ? 'un minuto' : `${min} minuti`;
+function inWords(min) {
+  if (min < 60) return min <= 1 ? 'un minuto' : `${min} minuti`;
   const h = Math.floor(min / 60), m = min % 60;
   return (h === 1 ? 'un’ora' : `${h} ore`) + (m ? ` e ${m} min` : '');
 }
 
-function eventsOn(day) {
-  const key = dayKey(day), from = day, to = addDays(day, 1);
-  return events.filter(e => e.allDay
-    ? e.start <= key && e.end > key
-    : new Date(e.start) < to && (new Date(e.end) > from || (e.start === e.end && new Date(e.start) >= from)));
+/** Riduce i testi finché entrano; se non basta toglie le ultime righe e dice quante sono. */
+function fitText(box, list = box) {
+  const overflows = () => box.scrollHeight > box.clientHeight + 1;
+  box.style.setProperty('--f', 1);
+  for (let f = 1; overflows() && f > .62; f -= .04) box.style.setProperty('--f', f.toFixed(2));
+  let hidden = 0, more = null;
+  while (overflows() && list.children.length > (more ? 2 : 1)) {
+    (more ? more.previousElementSibling : list.lastElementChild).remove();
+    hidden++;
+    if (!more) list.append(more = el('li'));
+    more.textContent = hidden === 1 ? 'e un altro impegno' : `e altri ${hidden} impegni`;
+  }
 }
 
+function heroOne(status, detail, title, place) {
+  const s = el('p', null, 'status');
+  if (status) s.append(el('b', status));
+  s.append(detail);
+  const t = el('p', title, 'big');
+  t.style.setProperty('--size', `${title.length <= 22 ? 148 : title.length <= 45 ? 112 : title.length <= 80 ? 84 : 66}px`);
+  $('hero').replaceChildren(s, t, ...(place ? [el('p', place, 'place')] : []));
+  fitText($('hero'));
+}
+function heroMany(status, detail, list, note) {
+  const s = el('p', null, 'status'), ul = el('ul', null, 'many');
+  s.append(el('b', status), detail);
+  ul.append(...list.map(e => {
+    const side = el('span', e.location ? `${e.location} ` : '');
+    if (note(e)) side.append(el('i', note(e)));
+    return row(el('strong', e.title), side);
+  }));
+  $('hero').replaceChildren(s, ul);
+  fitText($('hero'), ul);
+}
+
+let drawn = '';
 function render() {
-  const now = new Date(), today = addDays(now, 0);
-  const h = now.getHours();
-  cal.dataset.sky = h >= 6 && h < 12 ? 'mattina' : h >= 12 && h < 17 ? 'pomeriggio' : h >= 17 && h < 20 ? 'tramonto' : 'notte';
-
-  $('title').textContent = state?.title ?? '';
-  $('demo').hidden = !state?.demo;
+  const now = new Date(), t = now.getHours() * 60 + now.getMinutes();
   $('clock').textContent = hhmm(now);
-  $('date').textContent = cap(now.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' }));
+  const signature = JSON.stringify([dayKey(now), t, events, state?.calendar]);
+  if (signature === drawn) return;
+  drawn = signature;
 
-  const all = eventsOn(today);
-  const timed = all.filter(e => !e.allDay)
-    .map(e => ({ ...e, s: new Date(e.start), e: new Date(e.end) }))
-    .sort((a, b) => a.s - b.s || b.e - a.e);
-  $('allday').replaceChildren(...all.filter(e => e.allDay).slice(0, 3).map(e => {
-    const li = el('li', color(e), e.title);
-    li.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
-    return li;
-  }));
+  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  $('today-date').textContent = longDate(now);
+  $('tomorrow-date').textContent = longDate(next);
+  $('demo').hidden = state?.calendar.source !== 'esempio';
 
-  // In primo piano: ciò che è in corso, altrimenti il prossimo impegno.
-  const current = timed.filter(e => e.s <= now && e.e > now).at(-1);
-  const upcoming = timed.find(e => e.s > now);
-  const main = current ?? upcoming;
-  let what, when, where = '';
-  if (main) {
-    what = main.title;
-    when = current ? `In corso, finisce tra ${inWords(main.e - now)}` : `Alle ${hhmm(main.s)}, tra ${inWords(main.s - now)}`;
-    where = main.location.replace(/https?:\/\/\S+/g, '').trim(); // niente link di riunioni su uno schermo pubblico
+  const today = events.filter(e => e.date === dayKey(now));
+  const untimed = today.filter(e => !e.start);
+  const timed = today.filter(e => e.start).map(e => ({ ...e, from: minutes(e.start), to: e.end ? minutes(e.end) : minutes(e.start) + 60 }));
+  const current = timed.filter(e => e.from <= t && e.to > t);
+  const future = timed.filter(e => e.from > t);
+  let later = future;
+
+  // La lista in basso va riempita prima: lo spazio che resta è del riquadro principale.
+  const upNext = !current.length && future.length ? future.filter(e => e.from === future[0].from) : [];
+  if (upNext.length) later = future.slice(upNext.length);
+  const soloUntimed = !current.length && !future.length && untimed.length > 0;
+  $('later').replaceChildren(
+    ...later.map(e => row(el('b', e.start), el('strong', e.title), el('span', e.location))),
+    ...(soloUntimed ? [] : untimed.map(e => row(el('b', 'In giornata'), el('strong', e.title), el('span', e.location)))));
+  fitText($('later'));
+
+  if (current.length === 1) {
+    const e = current[0];
+    heroOne('In corso', e.end ? `finisce alle ${e.end}` : `dalle ${e.start}`, e.title, e.location);
+  } else if (current.length) {
+    heroMany('In corso', `${current.length} attività`, current, e => e.end && `fino alle ${e.end}`);
+  } else if (upNext.length === 1) {
+    const e = upNext[0];
+    heroOne(`Alle ${e.start}`, `tra ${inWords(e.from - t)}`, e.title, [e.location, e.end && `fino alle ${e.end}`].filter(Boolean).join(', '));
+  } else if (upNext.length) {
+    heroMany(`Alle ${upNext[0].start}`, `tra ${inWords(upNext[0].from - t)}`, upNext, e => e.end && `fino alle ${e.end}`);
+  } else if (untimed.length === 1) {
+    heroOne('In giornata', '', untimed[0].title, untimed[0].location);
+  } else if (untimed.length) {
+    heroMany('In giornata', '', untimed, () => '');
+  } else if (timed.length) {
+    heroOne('', 'Impegni di oggi conclusi', 'A domani', '');
+  } else if (state?.calendar.source === 'nessuno') {
+    heroOne('', 'Calendario non disponibile', 'Torna tra poco', '');
   } else {
-    when = timed.length ? 'Impegni di oggi conclusi' : 'Oggi';
-    what = timed.length ? 'A domani' : 'Giornata libera';
+    heroOne('', 'In calendario', 'Nessun impegno', '');
   }
-  $('when').textContent = when;
-  $('what').textContent = what;
-  $('what').classList.toggle('long', what.length > 26);
-  $('where').textContent = where;
 
-  // Linea del giorno: dalle 8 alle 18, più larga se serve.
-  const dayEnd = +addDays(today, 1);
-  let from = 8, to = 18;
-  for (const e of timed) {
-    from = Math.min(from, e.s < today ? 0 : e.s.getHours());
-    to = Math.max(to, +e.e >= dayEnd ? 24 : Math.ceil(e.e.getHours() + e.e.getMinutes() / 60));
-  }
-  const hours = d => +d >= dayEnd ? 24 : d < today ? 0 : d.getHours() + d.getMinutes() / 60;
-  const W = 1740, x = v => (v - from) / (to - from) * W;
-
-  // Impegni sovrapposti: ogni gruppo si divide in righe.
-  const lanes = [];
-  let group = [], groupEnd = 0;
-  const close = () => { for (const g of group) g.rows = lanes.length; group = []; lanes.length = 0; };
-  for (const e of timed) {
-    if (group.length && +e.s >= groupEnd) close();
-    let i = lanes.findIndex(end => end <= +e.s);
-    if (i < 0) i = lanes.length;
-    lanes[i] = +e.e;
-    e.row = i;
-    groupEnd = group.length ? Math.max(groupEnd, +e.e) : +e.e;
-    group.push(e);
-  }
-  close();
-
-  const nodes = timed.map(e => {
-    const left = x(hours(e.s)), width = Math.max(x(hours(e.e)) - left - 6, 14);
-    const height = 180 / e.rows;
-    const box = el('div', `ev ${color(e)}${e.e <= now ? ' past' : ''}`);
-    box.style.cssText = `left:${left}px;width:${width}px;top:${e.row * height}px;height:${height - (e.row < e.rows - 1 ? 6 : 0)}px;--lines:${e.rows > 1 ? 1 : 3}`;
-    if (width < 190) box.classList.add('narrow');
-    if (e.rows > 2) { box.style.fontSize = '22px'; box.style.paddingBlock = '2px'; }
-    if (width >= 90) {
-      box.append(el('span', '', e.title));
-      if (e.rows < 3 && width >= 150) box.append(el('small', '', `${hhmm(e.s)}–${hhmm(e.e)}`));
-    }
-    return box;
-  });
-  const step = to - from > 14 ? 2 : 1;
-  for (let i = from; i <= to; i += step) {
-    const t = el('span', 'hour', i);
-    t.style.left = `${x(i)}px`;
-    nodes.push(t);
-  }
-  const t = h + now.getMinutes() / 60, visible = t >= from && t <= to;
-  if (visible) {
-    const line = el('div');
-    line.id = 'now';
-    line.style.left = `${x(t)}px`;
-    nodes.push(line);
-  }
-  $('day').replaceChildren(...nodes);
-
-  // Il sole sta sopra l'ora attuale e percorre un arco durante la giornata.
-  const p = Math.min(1, Math.max(0, (t - from) / (to - from)));
-  const sx = 90 + p * W, sy = 590 - Math.sin(p * Math.PI) * 260;
-  $('sun').style.left = `${sx}px`;
-  $('sun').style.top = `${sy}px`;
-  const k = Math.min(innerWidth / 1920, innerHeight / 1080);
-  cal.style.setProperty('--sx', `${innerWidth / 2 + (sx - 960) * k}px`);
-  cal.style.setProperty('--sy', `${innerHeight / 2 + (sy - 540) * k}px`);
-
-  // Prossimi quattro giorni
-  $('next').replaceChildren(...[1, 2, 3, 4].map(n => {
-    const day = addDays(now, n), box = el('div'), ul = el('ul');
-    const list = eventsOn(day).sort((a, b) => b.allDay - a.allDay || a.start.localeCompare(b.start));
-    box.append(el('h3', '', n === 1 ? 'Domani' : cap(day.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric' }))), ul);
-    const max = list.length > 4 ? 3 : 4;
-    for (const e of list.slice(0, max)) {
-      const li = el('li');
-      if (!e.allDay && new Date(e.start) >= day) li.append(el('time', '', hhmm(new Date(e.start))));
-      li.append(el('span', '', e.title));
-      ul.append(li);
-    }
-    if (list.length > max) ul.append(el('li', '', `e altri ${list.length - max}`));
-    if (!list.length) ul.append(el('li', '', 'Nessun impegno'));
-    return box;
-  }));
+  const tomorrow = events.filter(e => e.date === dayKey(next));
+  $('tomorrow-list').replaceChildren(...(tomorrow.length ? tomorrow.map(e => {
+    const li = el('li');
+    li.append(el('p', e.start ?? 'In giornata'), e.title);
+    return li;
+  }) : [el('li', state?.calendar.source === 'nessuno' ? 'Calendario non disponibile' : 'Nessun impegno')]));
+  fitText($('tomorrow-list'));
 }
 
 function fit() {
   const k = Math.min(innerWidth / 1920, innerHeight / 1080);
   $('stage').style.transform = `scale(${k}) translate(-50%, -50%)`;
-  render();
 }
 addEventListener('resize', fit);
+document.fonts.ready.then(() => { drawn = ''; render(); }); // le misure dipendono dal carattere
 
 // ---------- Collegamento con la regia ----------
 const stream = new EventSource('/api/stream?role=schermo');
@@ -287,5 +255,6 @@ document.addEventListener('visibilitychange', keepAwake);
 keepAwake();
 
 fit();
-setInterval(render, 5000);
+render();
+setInterval(render, 1000);
 startTv();

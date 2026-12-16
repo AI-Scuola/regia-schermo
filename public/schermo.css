@@ -1,81 +1,76 @@
-@font-face {
-  font-family: Bricolage; src: url(/font.woff2) format("woff2");
-  font-weight: 200 800; font-stretch: 75% 100%;
-}
+@font-face { font-family: Titillium; src: url(/font-400.woff2) format("woff2"); font-weight: 400; }
+@font-face { font-family: Titillium; src: url(/font-600.woff2) format("woff2"); font-weight: 600; }
+@font-face { font-family: Titillium; src: url(/font-700.woff2) format("woff2"); font-weight: 700; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
+/* Tutto deriva dal petrolio del logo: pieno per oggi, sbiadito per domani */
+:root {
+  --petrolio: #10586c; --scuro: #0b4252; --arco: #1b6a80; --luce: #a5e3ef;
+  --velo: #eaf2f4; --quieto: #41636e;
+}
 html, body { height: 100%; overflow: hidden; background: #000; cursor: none; }
-body { font-family: Bricolage, "Segoe UI", sans-serif; }
+body { font-family: Titillium, "Segoe UI", sans-serif; }
 ul { list-style: none; }
 
 #tv { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
 
 /* Il calendario sta sopra la TV; le transizioni sono in schermo.js */
-#cal {
-  position: fixed; inset: 0; overflow: hidden;
-  background: var(--sky); color: var(--ink);
-  visibility: hidden;
-}
+#cal { position: fixed; inset: 0; overflow: hidden; background: #fff; color: var(--scuro); visibility: hidden; }
 #cal.on { visibility: visible; }
-
-/* Il colore segue l'ora del giorno */
-#cal[data-sky=mattina]    { --sky: #b5e0ee; --ink: #0f2f45; --sun: #ffd147; --ground: #17635a; --on-ground: #f1fbf6; }
-#cal[data-sky=pomeriggio] { --sky: #7cc6ea; --ink: #0b2a42; --sun: #ffe27a; --ground: #14557a; --on-ground: #eef8ff; }
-#cal[data-sky=tramonto]   { --sky: #ff9d7a; --ink: #3a1233; --sun: #ffd98a; --ground: #5d1f4d; --on-ground: #fff0ea; }
-#cal[data-sky=notte]      { --sky: #16213f; --ink: #eef2ff; --sun: #2c3d6e; --ground: #0c1328; --on-ground: #dfe6ff; }
-
 #stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 0 0; }
 
-#sun {
-  position: absolute; width: 440px; height: 440px; border-radius: 50%;
-  background: var(--sun); transform: translate(-50%, -50%);
+header { height: 150px; display: flex; align-items: center; padding: 0 60px 0 90px; }
+header img { height: 114px; }
+#clock { margin-left: auto; font-size: 112px; font-weight: 700; letter-spacing: -.02em; color: var(--petrolio); font-variant-numeric: tabular-nums; }
+#demo { margin-left: 60px; font-size: 30px; color: var(--quieto); }
+
+#today {
+  position: absolute; left: 0; top: 150px; width: 1430px; bottom: 0; overflow: hidden;
+  display: flex; flex-direction: column; background: var(--petrolio); color: #fff;
 }
+#today svg { position: absolute; left: 0; top: 0; stroke: var(--arco); }
+#today > :not(svg) { position: relative; }
+h1 { font-size: 60px; font-weight: 400; line-height: 1.1; padding: 34px 90px 0; }
+h1 b { font-weight: 700; }
 
-header { position: absolute; left: 90px; right: 90px; top: 62px; display: flex; justify-content: space-between; }
-#title { font-size: 32px; font-weight: 600; }
-#title:empty { display: none; }
-h1 { font-size: 76px; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; }
-#clock { font-size: 150px; font-weight: 800; line-height: .85; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
-#allday { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; max-width: 1200px; }
-#allday li { padding: 8px 22px 10px; border-radius: 40px; font-size: 28px; font-weight: 600; max-width: 560px; }
-
-#hero { position: absolute; left: 90px; right: 90px; bottom: 530px; }
-#when { font-size: 42px; font-weight: 600; margin-bottom: 10px; }
-#what {
-  font-size: 128px; font-weight: 800; line-height: 1; letter-spacing: -.035em; padding-bottom: .1em;
-  text-wrap: balance; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+/* --f rimpicciolisce i testi quando gli impegni sono tanti */
+#hero { flex: 1; min-height: 0; overflow: hidden; padding: 30px 90px 24px; --f: 1; }
+.status { display: flex; align-items: center; gap: 24px; font-size: 40px; line-height: 1.3; }
+.status b { background: #fff; color: var(--petrolio); padding: 2px 24px 6px; border-radius: 6px; }
+.big { font-size: calc(var(--size) * var(--f)); font-weight: 600; letter-spacing: -.03em; line-height: 1; margin: 24px 0 12px; text-wrap: balance; }
+.place { font-size: 46px; line-height: 1.2; }
+.many { margin-top: calc(18px * var(--f)); }
+.many li {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 40px; align-items: baseline;
+  padding: calc(13px * var(--f)) 0; border-top: 2px solid #3d7d90; line-height: 1.12;
 }
-#what.long { font-size: 92px; }
-#where { font-size: 42px; font-weight: 500; margin-top: 4px; }
+.many li { font-size: calc(40px * var(--f)); }
+.many li:first-child { border: 0; }
+.many strong { font-size: calc(58px * var(--f)); font-weight: 600; letter-spacing: -.015em; }
+.many span { font-size: calc(40px * var(--f)); text-align: right; }
+.many i { font-style: normal; color: var(--luce); font-weight: 600; }
 
-/* Linea della giornata, appoggiata sull'orizzonte */
-#day { position: absolute; left: 90px; width: 1740px; top: 590px; height: 180px; }
-.ev {
-  position: absolute; border-radius: 14px; padding: 10px 16px; overflow: hidden;
-  font-size: 27px; font-weight: 700; line-height: 1.1; display: flex; flex-direction: column; justify-content: center;
+#later { background: var(--scuro); padding: 14px 90px 18px; max-height: 420px; overflow: hidden; --f: 1; }
+#later:empty { display: none; }
+#later li {
+  display: grid; grid-template-columns: 220px minmax(0, 1fr) auto; column-gap: 24px; align-items: baseline;
+  padding: calc(11px * var(--f)) 0; border-top: 2px solid #1f5d6f; line-height: 1.2; font-size: calc(44px * var(--f));
 }
-.ev span { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines, 2); }
-.ev small { font-size: 22px; font-weight: 500; white-space: nowrap; margin-top: 4px; }
-.ev.narrow { font-size: 23px; font-stretch: 75%; padding: 6px 8px; }
-.ev.past { opacity: .5; }
-.c0 { background: #ffffff; color: #12283a; }
-.c1 { background: #f4502f; color: #2a0600; }
-.c2 { background: #1f3fb8; color: #f2f5ff; }
-.c3 { background: #ffb3d1; color: #4a0a2a; }
-.c4 { background: #0a7f5a; color: #f0fff8; }
-#now { position: absolute; z-index: -1; top: -14px; bottom: -14px; width: 6px; margin-left: -3px; border-radius: 3px; background: var(--ink); }
+#later li:first-child { border: 0; }
+#later b { color: var(--luce); font-weight: 700; font-variant-numeric: tabular-nums; }
+#later strong { font-weight: 600; }
+#later span { font-size: .8em; }
 
-#ground { position: absolute; left: -3000px; right: -3000px; top: 790px; height: 3000px; background: var(--ground); }
-.hour { position: absolute; top: 212px; transform: translateX(-50%); color: var(--on-ground); font-size: 24px; font-weight: 500; font-variant-numeric: tabular-nums; z-index: 1; }
-#day { z-index: 1; }
-
-#next { position: absolute; left: 90px; right: 90px; top: 862px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 44px; color: var(--on-ground); }
-#next h3 { font-size: 30px; font-weight: 800; margin-bottom: 8px; }
-#next li { display: flex; gap: 14px; font-size: 25px; line-height: 1.4; }
-#next time { font-weight: 700; font-variant-numeric: tabular-nums; flex: none; }
-#next li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#demo { position: absolute; right: 90px; top: 212px; font-size: 26px; font-weight: 600; }
+#tomorrow {
+  position: absolute; left: 1430px; top: 150px; right: 0; bottom: 0; overflow: hidden;
+  display: flex; flex-direction: column; background: var(--velo); color: var(--quieto); padding: 40px 50px 30px;
+}
+#tomorrow h2 { font-size: 44px; font-weight: 600; line-height: 1.1; }
+#tomorrow-date { font-size: 29px; }
+#tomorrow-list { flex: 1; min-height: 0; overflow: hidden; margin-top: 28px; --f: 1; }
+#tomorrow-list li { border-top: 2px solid #cddde2; padding: calc(16px * var(--f)) 0; font-size: calc(33px * var(--f)); line-height: 1.2; }
+#tomorrow-list p { font-size: calc(28px * var(--f)); margin-bottom: 2px; }
 
 #sound {
   position: fixed; left: 50%; bottom: 6%; transform: translateX(-50%); cursor: pointer;
-  font: 700 24px Bricolage, sans-serif; padding: 16px 32px; border: 0; border-radius: 40px; background: #fff; color: #12283a;
+  font: 700 24px Titillium, sans-serif; padding: 16px 32px; border: 0; border-radius: 6px; background: #fff; color: var(--petrolio);
 }

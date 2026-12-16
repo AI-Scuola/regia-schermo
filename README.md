@@ -4,15 +4,15 @@
 
 ## Italiano
 
-Regia Schermo alterna su un unico schermo la diretta di Rai News 24 e gli impegni di un calendario Google, con una grafica pensata per essere letta da lontano. È adatta, per esempio, al monitor dell'atrio o della sala docenti.
+Regia Schermo alterna su un unico schermo la diretta di Rai News 24 e gli impegni di un calendario scritto in Google Fogli, con una grafica pensata per essere letta da lontano. È adatta, per esempio, al monitor dell'atrio o della sala docenti.
 
 ### Cosa fa
 
 - Alterna TV e calendario con le durate che scegli, usando quattro transizioni diverse.
 - Mostra in grande l'impegno in corso o il prossimo, la linea della giornata e i quattro giorni successivi.
-- Cambia colori durante il giorno, con un sole che segue l'orario.
+- Mette in grande gli impegni di oggi, con quello in corso in evidenza, e a lato, più discreti, quelli di domani.
 - Se la diretta non è disponibile, lascia visibile il calendario e riprova da sola.
-- Si comanda da un pannello: durate, cambio immediato, sorgente fissa, audio e calendari.
+- Si comanda da un pannello: durate, cambio immediato, sorgente fissa, audio e calendario.
 
 ### Cosa serve
 
@@ -29,14 +29,15 @@ Regia Schermo alterna su un unico schermo la diretta di Rai News 24 e gli impegn
 
 Per spegnere tutto, premi "Chiudi" nel pannello e poi chiudi la finestra nera di avvio.
 
-### Collegare Google Calendar
+### Collegare il foglio
 
-1. Apri Google Calendar dal computer.
-2. Passa sul nome del calendario, premi i tre puntini e scegli "Impostazioni e condivisione".
-3. Sotto "Integra calendario" copia "Indirizzo segreto in formato iCal".
-4. Incollalo nel pannello e premi "Collega calendario".
+1. Chi gestisce il foglio apre "Condividi" e imposta "Chiunque abbia il link: Visualizzatore".
+2. Apri il foglio sulla scheda del calendario e copia l'indirizzo dalla barra del browser.
+3. Incollalo nel pannello e premi "Collega foglio".
 
-Puoi collegare più calendari. Gli impegni si aggiornano ogni 5 minuti. Finché non colleghi un calendario, lo schermo mostra impegni di esempio. Con un account scolastico l'amministratore può aver disattivato l'indirizzo segreto.
+L'app legge soltanto, ogni 5 minuti, e non modifica mai il foglio. Se il foglio non si può condividere, scaricalo in formato CSV e carica la copia dal pannello: in quel caso non si aggiorna da sola. Finché non colleghi nulla, lo schermo mostra impegni di esempio.
+
+Il foglio deve avere, per ogni mese, una riga con anno e nome del mese, una con i giorni da lunedì a domenica e poi, per ogni settimana, una riga con i numeri e una con gli impegni. Più impegni nella stessa casella vanno separati da un a capo e un trattino, per esempio: `- Corso di scacchi, aula 12, ore 14:10 - 16:00`.
 
 ### Se qualcosa non va
 
@@ -46,7 +47,8 @@ Puoi collegare più calendari. Gli impegni si aggiornano ogni 5 minuti. Finché 
 
 ### Dati e riservatezza
 
-- Le impostazioni e gli indirizzi dei calendari restano nella cartella `dati/` accanto al programma, esclusa da Git. Non condividerla: chi ha l'indirizzo segreto può leggere il calendario.
+- Le impostazioni, il link e l'ultima copia del foglio restano nella cartella `dati/` accanto al programma, esclusa da Git. Non condividerla.
+- Con la condivisione tramite link, chiunque abbia il link vede tutto il foglio, non solo oggi e domani.
 - Il pannello risponde solo sul computer in cui è avviato.
 - I titoli e i luoghi degli impegni sono visibili a chiunque guardi lo schermo. Usa un calendario senza dati personali di studenti, famiglie o personale.
 
@@ -66,15 +68,15 @@ Fa parte di [AI a Scuola](https://github.com/AI-Scuola/aiascuola), la raccolta d
 
 ## English
 
-Regia Schermo ("screen director") alternates the Rai News 24 live stream and the events of a Google calendar on a single screen, with graphics designed to be read from a distance. It suits, for example, a monitor in a school lobby or staff room. The interface is in Italian.
+Regia Schermo ("screen director") alternates the Rai News 24 live stream and the events of a calendar kept in Google Sheets on a single screen, with graphics designed to be read from a distance. It suits, for example, a monitor in a school lobby or staff room. The interface is in Italian.
 
 ### What it does
 
 - Alternates TV and calendar for the durations you choose, using four different transitions.
 - Shows the current or next event in large type, the day's timeline and the following four days.
-- Changes colours through the day, with a sun that follows the time.
+- Shows today's events large, highlighting the one in progress, with tomorrow's in a quieter side column.
 - If the live stream is unavailable, keeps the calendar on screen and retries by itself.
-- Is run from a control panel: durations, instant switch, fixed source, audio and calendars.
+- Is run from a control panel: durations, instant switch, fixed source, audio and calendar.
 
 ### Requirements
 
@@ -91,14 +93,15 @@ Regia Schermo ("screen director") alternates the Rai News 24 live stream and the
 
 To shut everything down, press "Chiudi" (close) in the panel, then close the black launcher window.
 
-### Connecting Google Calendar
+### Connecting the sheet
 
-1. Open Google Calendar on a computer.
-2. Hover over the calendar's name, click the three dots and choose "Settings and sharing".
-3. Under "Integrate calendar", copy "Secret address in iCal format".
-4. Paste it into the panel and press "Collega calendario" (connect calendar).
+1. Whoever manages the sheet opens "Share" and sets "Anyone with the link: Viewer".
+2. Open the sheet on the calendar tab and copy the address from the browser bar.
+3. Paste it into the panel and press "Collega foglio" (connect sheet).
 
-You can connect more than one calendar. Events refresh every 5 minutes. Until you connect a calendar, the screen shows sample events. On a school account, the administrator may have disabled the secret address.
+The app only reads the sheet, every 5 minutes, and never changes it. If the sheet cannot be shared, download it as CSV and upload the copy from the panel; a copy does not update by itself. Until you connect something, the screen shows sample events.
+
+For each month the sheet needs a row with the year and the Italian month name, a row with the weekdays from Monday to Sunday and then, for each week, a row of day numbers and a row of events. Separate several events in one cell with a line break and a dash, for example: `- Corso di scacchi, aula 12, ore 14:10 - 16:00`.
 
 ### Troubleshooting
 
@@ -108,7 +111,8 @@ You can connect more than one calendar. Events refresh every 5 minutes. Until yo
 
 ### Data and privacy
 
-- Settings and calendar addresses stay in the `dati/` folder next to the program, which Git ignores. Do not share it: anyone with the secret address can read the calendar.
+- Settings, the link and the last copy of the sheet stay in the `dati/` folder next to the program, which Git ignores. Do not share it.
+- With link sharing, anyone who has the link can see the whole sheet, not just today and tomorrow.
 - The panel only responds on the computer it runs on.
 - Event titles and locations are visible to anyone looking at the screen. Use a calendar without personal data about students, families or staff.
 
