@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regia Schermo</title>
+<link rel="stylesheet" href="/pannello.css">
+</head>
+<body>
+<main>
+  <section id="onair">
+    <p id="link" role="status">Collegamento…</p>
+    <h1 id="scene">…</h1>
+    <p id="countdown"></p>
+    <div id="bar"><i></i></div>
+    <div class="row">
+      <div class="seg" role="group" aria-label="Cosa mostrare">
+        <button data-mode="auto">Alterna</button>
+        <button data-mode="tv">Solo TV</button>
+        <button data-mode="cal">Solo calendario</button>
+      </div>
+      <button id="switch">Cambia adesso</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Schermo esterno</h2>
+    <p class="hint" id="screens-hint"></p>
+    <div class="row">
+      <select id="screens" aria-label="Monitor"></select>
+      <button id="open" class="primary">Apri a tutto schermo</button>
+      <button id="close">Chiudi</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Durata</h2>
+    <div class="row fields">
+      <fieldset data-key="tvSeconds"><legend>Rai News 24</legend>
+        <label><input type="number" min="0" max="1440" class="m"> min</label>
+        <label><input type="number" min="0" max="59" class="s"> sec</label></fieldset>
+      <fieldset data-key="calSeconds"><legend>Calendario</legend>
+        <label><input type="number" min="0" max="1440" class="m"> min</label>
+        <label><input type="number" min="0" max="59" class="s"> sec</label></fieldset>
+    </div>
+  </section>
+
+  <section>
+    <h2>Audio della TV</h2>
+    <div class="row">
+      <select id="audio" aria-label="Quando si sente">
+        <option value="tv">Solo quando si vede la TV</option>
+        <option value="sempre">Anche durante il calendario</option>
+        <option value="muto">Sempre muto</option>
+      </select>
+      <label class="vol">Volume <input id="volume" type="range" min="0" max="100"></label>
+    </div>
+  </section>
+
+  <section>
+    <h2>Google Calendar</h2>
+    <ul id="calendars"></ul>
+    <form id="add">
+      <label>Nome <input id="cal-name" maxlength="40" placeholder="Per esempio: Impegni scuola"></label>
+      <label>Indirizzo segreto in formato iCal
+        <input id="cal-url" type="password" autocomplete="off" required placeholder="https://calendar.google.com/calendar/ical/…/basic.ics"></label>
+      <button class="primary">Collega calendario</button>
+    </form>
+    <details>
+      <summary>Dove trovo l’indirizzo?</summary>
+      <ol>
+        <li>Apri Google Calendar dal computer.</li>
+        <li>Passa sul nome del calendario a sinistra, premi i tre puntini e scegli “Impostazioni e condivisione”.</li>
+        <li>In fondo, sotto “Integra calendario”, copia “Indirizzo segreto in formato iCal”.</li>
+      </ol>
+      <p>Chi ha questo indirizzo può leggere il calendario. Qui resta salvato solo su questo computer.</p>
+    </details>
+    <label class="title">Titolo sopra la data (facoltativo) <input id="title" maxlength="60"></label>
+  </section>
+</main>
+<p id="toast" role="alert" hidden></p>
+<script src="/pannello.js"></script>
+</body>
+</html>

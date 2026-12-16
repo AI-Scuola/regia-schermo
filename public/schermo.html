@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schermo</title>
+<link rel="stylesheet" href="/schermo.css">
+</head>
+<body>
+<video id="tv" playsinline></video>
+
+<main id="cal" class="on">
+  <div id="stage">
+    <div id="sun"></div>
+    <header>
+      <div>
+        <p id="title"></p>
+        <h1 id="date"></h1>
+        <ul id="allday"></ul>
+      </div>
+      <time id="clock"></time>
+    </header>
+    <section id="hero">
+      <p id="when"></p>
+      <h2 id="what"></h2>
+      <p id="where"></p>
+    </section>
+    <section id="day"></section>
+    <div id="ground"></div>
+    <section id="next"></section>
+    <p id="demo" hidden>Impegni di esempio</p>
+  </div>
+</main>
+
+<button id="sound" hidden>Attiva l’audio</button>
+<script src="/hls.js"></script>
+<script src="/schermo.js"></script>
+</body>
+</html>

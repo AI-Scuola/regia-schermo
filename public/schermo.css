@@ -1,0 +1,81 @@
+@font-face {
+  font-family: Bricolage; src: url(/font.woff2) format("woff2");
+  font-weight: 200 800; font-stretch: 75% 100%;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; background: #000; cursor: none; }
+body { font-family: Bricolage, "Segoe UI", sans-serif; }
+ul { list-style: none; }
+
+#tv { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+
+/* Il calendario sta sopra la TV; le transizioni sono in schermo.js */
+#cal {
+  position: fixed; inset: 0; overflow: hidden;
+  background: var(--sky); color: var(--ink);
+  visibility: hidden;
+}
+#cal.on { visibility: visible; }
+
+/* Il colore segue l'ora del giorno */
+#cal[data-sky=mattina]    { --sky: #b5e0ee; --ink: #0f2f45; --sun: #ffd147; --ground: #17635a; --on-ground: #f1fbf6; }
+#cal[data-sky=pomeriggio] { --sky: #7cc6ea; --ink: #0b2a42; --sun: #ffe27a; --ground: #14557a; --on-ground: #eef8ff; }
+#cal[data-sky=tramonto]   { --sky: #ff9d7a; --ink: #3a1233; --sun: #ffd98a; --ground: #5d1f4d; --on-ground: #fff0ea; }
+#cal[data-sky=notte]      { --sky: #16213f; --ink: #eef2ff; --sun: #2c3d6e; --ground: #0c1328; --on-ground: #dfe6ff; }
+
+#stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 0 0; }
+
+#sun {
+  position: absolute; width: 440px; height: 440px; border-radius: 50%;
+  background: var(--sun); transform: translate(-50%, -50%);
+}
+
+header { position: absolute; left: 90px; right: 90px; top: 62px; display: flex; justify-content: space-between; }
+#title { font-size: 32px; font-weight: 600; }
+#title:empty { display: none; }
+h1 { font-size: 76px; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; }
+#clock { font-size: 150px; font-weight: 800; line-height: .85; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+#allday { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; max-width: 1200px; }
+#allday li { padding: 8px 22px 10px; border-radius: 40px; font-size: 28px; font-weight: 600; max-width: 560px; }
+
+#hero { position: absolute; left: 90px; right: 90px; bottom: 530px; }
+#when { font-size: 42px; font-weight: 600; margin-bottom: 10px; }
+#what {
+  font-size: 128px; font-weight: 800; line-height: 1; letter-spacing: -.035em; padding-bottom: .1em;
+  text-wrap: balance; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+#what.long { font-size: 92px; }
+#where { font-size: 42px; font-weight: 500; margin-top: 4px; }
+
+/* Linea della giornata, appoggiata sull'orizzonte */
+#day { position: absolute; left: 90px; width: 1740px; top: 590px; height: 180px; }
+.ev {
+  position: absolute; border-radius: 14px; padding: 10px 16px; overflow: hidden;
+  font-size: 27px; font-weight: 700; line-height: 1.1; display: flex; flex-direction: column; justify-content: center;
+}
+.ev span { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines, 2); }
+.ev small { font-size: 22px; font-weight: 500; white-space: nowrap; margin-top: 4px; }
+.ev.narrow { font-size: 23px; font-stretch: 75%; padding: 6px 8px; }
+.ev.past { opacity: .5; }
+.c0 { background: #ffffff; color: #12283a; }
+.c1 { background: #f4502f; color: #2a0600; }
+.c2 { background: #1f3fb8; color: #f2f5ff; }
+.c3 { background: #ffb3d1; color: #4a0a2a; }
+.c4 { background: #0a7f5a; color: #f0fff8; }
+#now { position: absolute; z-index: -1; top: -14px; bottom: -14px; width: 6px; margin-left: -3px; border-radius: 3px; background: var(--ink); }
+
+#ground { position: absolute; left: -3000px; right: -3000px; top: 790px; height: 3000px; background: var(--ground); }
+.hour { position: absolute; top: 212px; transform: translateX(-50%); color: var(--on-ground); font-size: 24px; font-weight: 500; font-variant-numeric: tabular-nums; z-index: 1; }
+#day { z-index: 1; }
+
+#next { position: absolute; left: 90px; right: 90px; top: 862px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 44px; color: var(--on-ground); }
+#next h3 { font-size: 30px; font-weight: 800; margin-bottom: 8px; }
+#next li { display: flex; gap: 14px; font-size: 25px; line-height: 1.4; }
+#next time { font-weight: 700; font-variant-numeric: tabular-nums; flex: none; }
+#next li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#demo { position: absolute; right: 90px; top: 212px; font-size: 26px; font-weight: 600; }
+
+#sound {
+  position: fixed; left: 50%; bottom: 6%; transform: translateX(-50%); cursor: pointer;
+  font: 700 24px Bricolage, sans-serif; padding: 16px 32px; border: 0; border-radius: 40px; background: #fff; color: #12283a;
+}
