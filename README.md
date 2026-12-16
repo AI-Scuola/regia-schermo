@@ -17,13 +17,12 @@ Regia Schermo alterna su un unico schermo la diretta di Rai News 24 e gli impegn
 ### Cosa serve
 
 - Windows con Google Chrome o Microsoft Edge.
-- [Node.js](https://nodejs.org) 20 o successivo.
 - Una connessione a Internet per la diretta e per aggiornare il calendario. La diretta è disponibile solo dall'Italia.
 
 ### Come si usa
 
-1. Scarica [lo ZIP](https://github.com/AI-Scuola/regia-schermo/archive/refs/heads/main.zip), estrailo e apri la cartella.
-2. Fai doppio clic su `Avvia Regia.bat`. Al primo avvio scarica i componenti necessari, poi apre il pannello nel browser.
+1. Scarica [RegiaSchermo.exe](https://github.com/AI-Scuola/regia-schermo/releases/latest/download/RegiaSchermo.exe) e mettilo in una cartella tutta sua.
+2. Fai doppio clic: si apre il pannello nel browser. Non serve installare altro. Se compare "PC protetto da Windows", scegli "Ulteriori informazioni" e poi "Esegui comunque": l'exe non ha una firma digitale.
 3. Collega lo schermo esterno, premi Windows+P e scegli "Estendi".
 4. Nel pannello premi "Apri a tutto schermo".
 5. Imposta le durate e collega il calendario.
@@ -43,11 +42,11 @@ Puoi collegare più calendari. Gli impegni si aggiornano ogni 5 minuti. Finché 
 
 - **Lo schermo si apre sul monitor sbagliato:** apri `http://localhost:4321/schermo` sul monitor giusto e premi F11.
 - **Si vede solo il calendario:** controlla nel pannello che sia scelto "Alterna" e che il computer sia connesso a Internet.
-- **Il pannello dice che la regia non è raggiungibile:** riavvia `Avvia Regia.bat`.
+- **Il pannello dice che la regia non è raggiungibile:** riavvia il programma.
 
 ### Dati e riservatezza
 
-- Le impostazioni e gli indirizzi dei calendari restano nella cartella `dati/` di questo computer, esclusa da Git. Non condividerla: chi ha l'indirizzo segreto può leggere il calendario.
+- Le impostazioni e gli indirizzi dei calendari restano nella cartella `dati/` accanto al programma, esclusa da Git. Non condividerla: chi ha l'indirizzo segreto può leggere il calendario.
 - Il pannello risponde solo sul computer in cui è avviato.
 - I titoli e i luoghi degli impegni sono visibili a chiunque guardi lo schermo. Usa un calendario senza dati personali di studenti, famiglie o personale.
 
@@ -57,7 +56,9 @@ Il software non contiene né registra trasmissioni: riproduce la diretta dai ser
 
 ### Per chi sviluppa
 
-`npm install`, poi `npm start` per avviare e `npm test` per i test. La porta predefinita è 4321 e si cambia con la variabile `PORT`.
+Senza exe: scarica [lo ZIP](https://github.com/AI-Scuola/regia-schermo/archive/refs/heads/main.zip), installa [Node.js](https://nodejs.org) 20.16 o successivo e fai doppio clic su `Avvia Regia.bat`. Da terminale: `npm install`, poi `npm start` per avviare e `npm test` per i test. La porta predefinita è 4321 e si cambia con la variabile `PORT`.
+
+`npm run exe` crea `dist/RegiaSchermo.exe` (Node.js 25.5 o successivo). Per pubblicare una nuova versione, aggiorna il numero in `package.json` e carica un tag, per esempio `v1.0.1`: GitHub compila l'exe e lo aggiunge alle Releases.
 
 Dopo aver clonato il repo, un doppio clic su `Attiva sincronizzazione.bat` allinea ogni commit con GitHub e blocca i file che sembrano riservati.
 
@@ -78,13 +79,12 @@ Regia Schermo ("screen director") alternates the Rai News 24 live stream and the
 ### Requirements
 
 - Windows with Google Chrome or Microsoft Edge.
-- [Node.js](https://nodejs.org) 20 or later.
 - An Internet connection for the live stream and calendar updates. The stream is only available from Italy.
 
 ### How to use it
 
-1. Download [the ZIP](https://github.com/AI-Scuola/regia-schermo/archive/refs/heads/main.zip), extract it and open the folder.
-2. Double-click `Avvia Regia.bat`. The first run downloads the required components, then opens the control panel in your browser.
+1. Download [RegiaSchermo.exe](https://github.com/AI-Scuola/regia-schermo/releases/latest/download/RegiaSchermo.exe) and put it in a folder of its own.
+2. Double-click it: the control panel opens in your browser. Nothing else needs installing. If "Windows protected your PC" appears, choose "More info", then "Run anyway": the exe is not digitally signed.
 3. Connect the external screen, press Windows+P and choose "Extend".
 4. In the panel, press "Apri a tutto schermo" (open full screen).
 5. Set the durations ("Durata") and connect your calendar.
@@ -104,11 +104,11 @@ You can connect more than one calendar. Events refresh every 5 minutes. Until yo
 
 - **The screen opens on the wrong monitor:** open `http://localhost:4321/schermo` on the right monitor and press F11.
 - **Only the calendar is shown:** check that "Alterna" (alternate) is selected in the panel and that the computer is online.
-- **The panel says the app cannot be reached:** run `Avvia Regia.bat` again.
+- **The panel says the app cannot be reached:** start the program again.
 
 ### Data and privacy
 
-- Settings and calendar addresses stay in the `dati/` folder on this computer, which Git ignores. Do not share it: anyone with the secret address can read the calendar.
+- Settings and calendar addresses stay in the `dati/` folder next to the program, which Git ignores. Do not share it: anyone with the secret address can read the calendar.
 - The panel only responds on the computer it runs on.
 - Event titles and locations are visible to anyone looking at the screen. Use a calendar without personal data about students, families or staff.
 
@@ -118,7 +118,7 @@ The software neither contains nor records broadcasts: it plays the live stream f
 
 ### For developers
 
-Run `npm install`, then `npm start` to launch and `npm test` for the tests. The default port is 4321; change it with the `PORT` variable.
+Without the exe: download [the ZIP](https://github.com/AI-Scuola/regia-schermo/archive/refs/heads/main.zip), install [Node.js](https://nodejs.org) 20.16 or later and double-click `Avvia Regia.bat`. From a terminal: `npm install`, then `npm start` to launch and `npm test` for the tests. `npm run exe` builds `dist/RegiaSchermo.exe` (Node.js 25.5 or later); pushing a tag such as `v1.0.1` makes GitHub build and publish it. The default port is 4321; change it with the `PORT` variable.
 
 After cloning, double-click `Attiva sincronizzazione.bat` to sync every commit with GitHub and block files that look confidential.
 

@@ -104,4 +104,4 @@ $('close').onclick = () => post('/api/screen/close');
 
 const stream = new EventSource('/api/stream?role=pannello');
 stream.addEventListener('state', e => { state = JSON.parse(e.data); skew = state.now - Date.now(); show(); });
-stream.onerror = () => { $('link').textContent = 'Regia non raggiungibile: riavvia “Avvia Regia”'; };
+stream.onerror = () => { $('link').textContent = 'Regia non raggiungibile: riavvia Regia Schermo'; };

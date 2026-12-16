@@ -6,7 +6,11 @@ import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import { parseCalendar, demoEvents } from './calendar.js';
 
-const ROOT = path.dirname(fileURLToPath(import.meta.url));
+// Nella versione .exe i file dell'app sono dentro l'eseguibile e i dati stanno accanto a esso.
+const sea = process.getBuiltinModule?.('node:sea');
+const IS_EXE = sea?.isSea() ?? false;
+const ROOT = IS_EXE ? path.dirname(process.execPath) : path.dirname(fileURLToPath(import.meta.url));
+const readAppFile = file => IS_EXE ? Buffer.from(sea.getAsset(file)) : fs.readFileSync(path.join(ROOT, file));
 const PORT = Number(process.env.PORT) || 4321;
 const DATA = process.env.REGIA_DATA || path.join(ROOT, 'dati');
 const CONFIG_FILE = path.join(DATA, 'config.json');
@@ -270,7 +274,7 @@ const server = http.createServer(async (req, res) => {
     if (Object.hasOwn(files, url.pathname)) {
       const [file, type] = files[url.pathname];
       res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-cache' });
-      return res.end(fs.readFileSync(path.join(ROOT, file)));
+      return res.end(readAppFile(file));
     }
     json(404, { error: 'Non trovato' });
   } catch (err) {
@@ -280,8 +284,9 @@ const server = http.createServer(async (req, res) => {
 });
 
 const openPanel = () => {
-  if (!process.argv.includes('--apri')) return;
-  spawn('cmd', ['/c', 'start', '', `http://localhost:${PORT}/`], { stdio: 'ignore', windowsHide: true });
+  if (!IS_EXE && !process.argv.includes('--apri')) return;
+  spawn('cmd', ['/c', 'start', '', `http://localhost:${PORT}/`], { stdio: 'ignore', windowsHide: true })
+    .on('error', () => {}); // se il browser non si apre, l'indirizzo è scritto nella finestra
 };
 server.on('error', err => {
   if (err.code !== 'EADDRINUSE') throw err;
