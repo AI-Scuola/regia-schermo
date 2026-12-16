@@ -22,7 +22,7 @@ jobs:
           mkdir prova && cp dist/RegiaSchermo.exe prova/
           PORT=4399 ./prova/RegiaSchermo.exe &
           for i in $(seq 20); do sleep 1; curl -sf localhost:4399/schermo.js -o /dev/null && break; done
-          for p in "" schermo hls.js font.woff2; do curl -sf "localhost:4399/$p" -o /dev/null; done
+          for p in "" schermo hls.js logo.png font-400.woff2 font-600.woff2 font-700.woff2; do curl -sf "localhost:4399/$p" -o /dev/null; done
           taskkill //F //IM RegiaSchermo.exe
       - name: Pubblica
         shell: bash
