@@ -80,6 +80,7 @@ Il foglio deve avere, per ogni mese, una riga con anno e nome del mese, una con 
 
 - **Lo schermo si apre sul monitor sbagliato:** apri `http://localhost:4321/schermo` sul monitor giusto e premi F11.
 - **Si vede solo il calendario:** controlla nel pannello che sia scelto "Alterna" e che il computer sia connesso a Internet.
+- **Rai News 24 non parte:** il pannello scrive il motivo sotto il conto alla rovescia. Se la rete della scuola blocca `mediapolis.rai.it` o `akamaized.net`, chi la gestisce deve consentirli.
 - **Il pannello dice che la regia non è raggiungibile:** riavvia il programma.
 
 ### Dati e riservatezza
@@ -181,6 +182,7 @@ For each month the sheet needs a row with the year and the Italian month name, a
 
 - **The screen opens on the wrong monitor:** open `http://localhost:4321/schermo` on the right monitor and press F11.
 - **Only the calendar is shown:** check that "Alterna" (alternate) is selected in the panel and that the computer is online.
+- **Rai News 24 does not start:** the panel shows the reason below the countdown. If the school network blocks `mediapolis.rai.it` or `akamaized.net`, whoever manages it must allow them.
 - **The panel says the app cannot be reached:** start the program again.
 
 ### Data and privacy

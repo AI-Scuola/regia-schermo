@@ -1,6 +1,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import tls from 'node:tls';
 import { spawn, execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
@@ -14,6 +15,30 @@ const TV_RELINKER = 'https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0 Safari/537.36';
 const CALENDAR_REFRESH = 5 * 60_000;
 const COPIA = path.join(DATA, 'foglio.csv'); // ultima versione letta: serve se manca la rete
+
+// ---------- Rete ----------
+// Le reti scolastiche spesso controllano il traffico con un proprio certificato, installato in Windows
+// ma sconosciuto a Node.js: senza questa riga ogni collegamento verrebbe rifiutato.
+try { tls.setDefaultCACertificates([...tls.getCACertificates('default'), ...tls.getCACertificates('system')]); } catch { /* Node.js meno recente: resta curl */ }
+
+/** Legge un indirizzo. Se Node.js non riesce a collegarsi riprova con il curl di Windows, che usa la rete come l'installazione. */
+async function leggiRete(url, { segui = true } = {}) {
+  try {
+    const r = await fetch(url, { redirect: segui ? 'follow' : 'manual', headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(15_000) });
+    return { status: r.status, type: r.headers.get('content-type') ?? '', location: r.headers.get('location') ?? '', text: await r.text() };
+  } catch (err) {
+    const motivo = err.cause?.code ?? err.name;
+    try { return await leggiConCurl(url, segui); } catch (c) { throw new Error(`${motivo}, curl ${c.code ?? c.message}`); }
+  }
+}
+function leggiConCurl(url, segui) {
+  const args = ['--ssl-no-revoke', '-sS', '-m', '20', '-A', UA, ...(segui ? ['-L'] : []), '-w', '\n%{http_code}|%{content_type}|%{redirect_url}', url];
+  return new Promise((resolve, reject) => execFile('curl.exe', args, { windowsHide: true, maxBuffer: 20_000_000 }, (err, out) => {
+    if (err) return reject(err);
+    const i = out.lastIndexOf('\n'), [status, type, ...location] = out.slice(i + 1).split('|');
+    resolve({ status: Number(status), type, location: location.join('|'), text: out.slice(0, i) });
+  }));
+}
 
 // ---------- Configurazione ----------
 fs.mkdirSync(DATA, { recursive: true });
@@ -50,13 +75,13 @@ let events = impegniDiEsempio(), calendarStatus = { source: 'esempio' }, refresh
 async function scaricaFoglio({ id, gid }) {
   let r;
   try {
-    r = await fetch(`https://docs.google.com/spreadsheets/d/${id}/export?format=csv&gid=${gid}`, { signal: AbortSignal.timeout(20_000) });
-  } catch { throw new Error('Google Fogli non raggiungibile'); }
-  if (r.status === 401 || r.status === 403 || (r.ok && !r.headers.get('content-type')?.startsWith('text/csv'))) {
+    r = await leggiRete(`https://docs.google.com/spreadsheets/d/${id}/export?format=csv&gid=${gid}`);
+  } catch (err) { throw new Error(`Google Fogli non raggiungibile (${err.message})`); }
+  if (r.status === 401 || r.status === 403 || (r.status === 200 && !r.type.startsWith('text/csv'))) {
     throw new Error('Il foglio è riservato: va condiviso con “Chiunque abbia il link: Visualizzatore”');
   }
-  if (!r.ok) throw new Error(r.status === 404 ? 'Foglio non trovato: ricontrolla il link' : `Google ha risposto ${r.status}`);
-  return r.text();
+  if (r.status !== 200) throw new Error(r.status === 404 ? 'Foglio non trovato: ricontrolla il link' : `Google ha risposto ${r.status}`);
+  return r.text;
 }
 
 async function refreshCalendar() {
@@ -89,15 +114,18 @@ async function refreshCalendar() {
 // ---------- TV ----------
 /** Il relinker Rai restituisce un indirizzo a scadenza: va richiesto ogni volta. */
 async function resolveTv() {
-  const r = await fetch(TV_RELINKER, {
-    redirect: 'manual', headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(15_000),
-  });
-  const url = r.headers.get('location');
-  if (!url || !url.includes('.m3u8')) throw new Error('Rai non ha fornito la diretta (disponibile solo dall’Italia)');
-  return url;
+  let r;
+  try { r = await leggiRete(TV_RELINKER, { segui: false }); } catch (err) {
+    throw new Error(`Questo computer non riesce a collegarsi a mediapolis.rai.it (${err.message})`);
+  }
+  if (!r.location.includes('.m3u8')) {
+    throw new Error(`Al posto del link della diretta è arrivata un’altra risposta (codice ${r.status}): la rete può bloccare mediapolis.rai.it, oppure il collegamento non risulta dall’Italia`);
+  }
+  return r.location;
 }
 
 // ---------- Schermo esterno ----------
+let tvError = ''; // perché la diretta non parte, da mostrare nel pannello
 let screenProcess = null;
 const browsers = [
   [process.env.ProgramFiles, 'Google/Chrome/Application/chrome.exe'],
@@ -146,7 +174,7 @@ function publicState() {
     tvSeconds: config.tvSeconds, calSeconds: config.calSeconds,
     audio: config.audio, volume: config.volume,
     calendar: { linked: !!config.foglio, ...calendarStatus },
-    displays: displays.length, tv: displays[0]?.tv ?? null,
+    displays: displays.length, tv: displays[0]?.tv ?? null, tvError,
   };
 }
 const send = (res, type, data) => res.write(`event: ${type}\ndata: ${JSON.stringify(data)}\n\n`);
@@ -231,6 +259,8 @@ const actions = {
   '/api/screen/close': () => closeScreen(),
   '/api/report'(b) {
     for (const c of clients.values()) if (c.id === b.id) c.tv = b.tv === 'ok' ? 'ok' : 'errore';
+    if (b.tv === 'ok') tvError = '';
+    else if (b.video) tvError = 'Il link di Rai è arrivato, ma il video non si carica: la rete può bloccare akamaized.net';
     pushState();
   },
 };
@@ -272,7 +302,13 @@ const server = http.createServer(async (req, res) => {
       send(res, 'events', events);
       return pushState();
     }
-    if (url.pathname === '/api/tv') return json(200, { url: await resolveTv() });
+    if (url.pathname === '/api/tv') {
+      try {
+        const tv = await resolveTv();
+        tvError = '';
+        return json(200, { url: tv });
+      } catch (err) { tvError = err.message; pushState(); throw err; }
+    }
     if (url.pathname === '/api/screens') return json(200, await listScreens());
     if (Object.hasOwn(files, url.pathname)) {
       const [file, type] = files[url.pathname];

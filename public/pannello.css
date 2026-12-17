@@ -44,7 +44,7 @@ summary { cursor: pointer; padding: 6px 0; }
 details ol { padding-left: 22px; margin: 6px 0; }
 details p { color: var(--soft); max-width: 60ch; }
 #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); max-width: 90vw; background: #a3210a; color: #fff; padding: 14px 22px; border-radius: 10px; }
-#cal-error { color: #a3210a; margin-top: 4px; max-width: 60ch; }
+#tv-error, #cal-error { color: #a3210a; margin-top: 4px; max-width: 60ch; }
 .file { display: grid; gap: 4px; margin-top: 10px; }
 .file input { padding: 8px; height: auto; }
 [hidden] { display: none !important; }

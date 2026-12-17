@@ -41,12 +41,13 @@ async function startTv() {
     if (!r.ok) throw new Error(data.error);
     hls = new Hls({ backBufferLength: 30, liveSyncDurationCount: 3 });
     hls.on(Hls.Events.MANIFEST_PARSED, play);
-    hls.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) failTv(); });
+    hls.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) failTv(true); });
     hls.loadSource(data.url);
     hls.attachMedia(video);
   } catch { failTv(); }
 }
-function failTv() {
+function failTv(video = false) {
+  videoBloccato = video;
   setTv(false);
   clearTimeout(retry);
   retry = setTimeout(startTv, 8000);
@@ -55,12 +56,12 @@ function setTv(ok) {
   if (tvReady !== ok) { tvReady = ok; applyScene(); }
   report();
 }
-let reported = null;
+let reported = null, videoBloccato = false;
 function report() {
-  const tv = tvReady ? 'ok' : 'errore';
-  if (!clientId || reported === tv) return;
-  reported = tv;
-  fetch('/api/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: clientId, tv }) })
+  const tv = tvReady ? 'ok' : 'errore', esito = tv + videoBloccato;
+  if (!clientId || reported === esito) return;
+  reported = esito;
+  fetch('/api/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: clientId, tv, video: videoBloccato }) })
     .catch(() => { reported = null; });
 }
 // Sorveglia la riproduzione: se l'immagine si ferma, richiede un nuovo indirizzo alla Rai.
@@ -68,7 +69,7 @@ setInterval(() => {
   if (video.currentTime !== lastTime) {
     lastTime = video.currentTime;
     lastMove = Date.now();
-    if (video.readyState >= 3) setTv(true);
+    if (video.readyState >= 3) { videoBloccato = false; setTv(true); }
   } else if (Date.now() - lastMove > 20000) {
     setTv(false);
     startTv();

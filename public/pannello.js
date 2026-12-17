@@ -25,6 +25,8 @@ function show() {
   $('link').textContent = !displays ? 'Nessuno schermo collegato'
     : scene === 'tv' && tv !== 'ok' ? 'Schermo collegato. La TV non è pronta: intanto si vede il calendario'
     : 'In onda sullo schermo';
+  $('tv-error').textContent = state.tvError;
+  $('tv-error').hidden = !state.tvError;
   for (const b of $$('[data-mode]')) b.setAttribute('aria-pressed', b.dataset.mode === mode);
   for (const f of $$('fieldset')) {
     if (f.contains(document.activeElement)) continue;
