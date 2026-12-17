@@ -1,11 +1,12 @@
 @echo off
 title Regia Schermo
 cd /d "%~dp0"
-where node >nul 2>nul || (
-  echo Serve Node.js: scaricalo da https://nodejs.org e riprova.
+set "NODO=node"
+if exist "node\node.exe" set "NODO=node\node.exe"
+"%NODO%" --version >nul 2>nul || (
+  echo Manca Node.js: ripeti i comandi di installazione scritti nel README.
   pause
   exit /b 1
 )
-if not exist node_modules call npm install --omit=dev
-node server.js --apri
+"%NODO%" server.js --apri
 pause

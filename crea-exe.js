@@ -6,7 +6,7 @@ import fs from 'node:fs';
 
 const pages = [...fs.readFileSync('server.js', 'utf8').matchAll(/\['(public\/[^']+)'/g)].map(m => m[1])
   .concat([400, 600, 700].map(p => `public/font/titillium-${p}.woff2`));
-const assets = Object.fromEntries([...pages, 'node_modules/hls.js/dist/hls.min.js'].map(f => [f, f]));
+const assets = Object.fromEntries(pages.map(f => [f, f]));
 
 fs.mkdirSync('dist', { recursive: true });
 await build({

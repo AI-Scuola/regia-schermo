@@ -167,7 +167,7 @@ const files = {
   '/calendario.js': ['public/calendario.js', 'text/javascript; charset=utf-8'],
   '/pannello.css': ['public/pannello.css', 'text/css; charset=utf-8'],
   '/pannello.js': ['public/pannello.js', 'text/javascript; charset=utf-8'],
-  '/hls.js': ['node_modules/hls.js/dist/hls.min.js', 'text/javascript; charset=utf-8'],
+  '/hls.js': ['public/hls.min.js', 'text/javascript; charset=utf-8'],
   '/logo.png': ['public/logo.png', 'image/png'],
   ...Object.fromEntries([400, 600, 700].map(p => [`/font/titillium-${p}.woff2`, [`public/font/titillium-${p}.woff2`, 'font/woff2']])),
 };

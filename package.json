@@ -9,9 +9,6 @@
     "exe": "node crea-exe.js",
     "web": "node crea-web.js"
   },
-  "dependencies": {
-    "hls.js": "^1.7.5"
-  },
   "devDependencies": {
     "esbuild": "^0.28.2"
   }
