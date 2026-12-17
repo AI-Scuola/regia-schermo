@@ -26,12 +26,14 @@ Non servono permessi di amministratore. Apri PowerShell dal menu Start, incolla 
 ```powershell
 New-Item -ItemType Directory -Force "$HOME\RegiaSchermo\node"
 cd "$HOME\RegiaSchermo"
-curl.exe -fL -o app.zip https://github.com/AI-Scuola/regia-schermo/archive/refs/heads/main.zip
+curl.exe --ssl-no-revoke -fL -o app.zip https://github.com/AI-Scuola/regia-schermo/archive/refs/heads/main.zip
 tar.exe -xf app.zip --strip-components=1
-curl.exe -fL -o node.zip https://nodejs.org/dist/v26.15.0/node-v26.15.0-win-x64.zip
+curl.exe --ssl-no-revoke -fL -o node.zip https://nodejs.org/dist/v26.15.0/node-v26.15.0-win-x64.zip
 tar.exe -xf node.zip -C node --strip-components=1
 Remove-Item app.zip, node.zip
 ```
+
+`--ssl-no-revoke` serve sulle reti che bloccano il controllo dei certificati revocati, dove altrimenti il download si ferma. Il certificato del sito viene comunque verificato.
 
 Programma e Node.js finiscono nella cartella `RegiaSchermo` del tuo utente. Per avviare:
 
@@ -49,7 +51,7 @@ Per aggiornare, chiudi il programma e usa questi comandi. Le impostazioni restan
 
 ```powershell
 cd "$HOME\RegiaSchermo"
-curl.exe -fL -o app.zip https://github.com/AI-Scuola/regia-schermo/archive/refs/heads/main.zip
+curl.exe --ssl-no-revoke -fL -o app.zip https://github.com/AI-Scuola/regia-schermo/archive/refs/heads/main.zip
 tar.exe -xf app.zip --strip-components=1
 Remove-Item app.zip
 ```
@@ -146,12 +148,14 @@ Administrator rights are not needed. Open PowerShell from the Start menu, paste 
 ```powershell
 New-Item -ItemType Directory -Force "$HOME\RegiaSchermo\node"
 cd "$HOME\RegiaSchermo"
-curl.exe -fL -o app.zip https://github.com/AI-Scuola/regia-schermo/archive/refs/heads/main.zip
+curl.exe --ssl-no-revoke -fL -o app.zip https://github.com/AI-Scuola/regia-schermo/archive/refs/heads/main.zip
 tar.exe -xf app.zip --strip-components=1
-curl.exe -fL -o node.zip https://nodejs.org/dist/v26.15.0/node-v26.15.0-win-x64.zip
+curl.exe --ssl-no-revoke -fL -o node.zip https://nodejs.org/dist/v26.15.0/node-v26.15.0-win-x64.zip
 tar.exe -xf node.zip -C node --strip-components=1
 Remove-Item app.zip, node.zip
 ```
+
+`--ssl-no-revoke` is needed on networks that block the check for revoked certificates, where the download would otherwise stop. The site's certificate is still verified.
 
 The program and Node.js go into the `RegiaSchermo` folder of your user. To start:
 
@@ -169,7 +173,7 @@ To update, close the program and use these commands. Your settings are kept:
 
 ```powershell
 cd "$HOME\RegiaSchermo"
-curl.exe -fL -o app.zip https://github.com/AI-Scuola/regia-schermo/archive/refs/heads/main.zip
+curl.exe --ssl-no-revoke -fL -o app.zip https://github.com/AI-Scuola/regia-schermo/archive/refs/heads/main.zip
 tar.exe -xf app.zip --strip-components=1
 Remove-Item app.zip
 ```
