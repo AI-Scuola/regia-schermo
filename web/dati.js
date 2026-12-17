@@ -3,6 +3,7 @@ import { leggiCalendario, linkFoglio, impegniDiEsempio, prossimiGiorni } from '.
 
 // Il prefisso serve perché sullo stesso indirizzo possono esserci altre app.
 const IMPOSTAZIONI = 'regia-schermo.impostazioni', CALENDARIO = 'regia-schermo.calendario';
+// La sorgente predefinita è Rai News 24 (rai.js); questa è quella di YouTube.
 // Euronews in italiano: trasmette sempre e consente di essere incorporata in altri siti.
 export const EURONEWS = { nome: 'Euronews', canale: 'UC1mX9vuLOYf8fhaXS_KcDRg' };
 /** Da un link di YouTube ricava il video o il canale da trasmettere. */
@@ -24,7 +25,7 @@ export const canale = new BroadcastChannel('regia-schermo');
 /** Avvisa quando l'altra finestra cambia qualcosa. */
 export const alCambio = f => addEventListener('storage', e => { if (!e.key || e.key.startsWith('regia-schermo.')) f(); });
 
-export const impostazioni = () => ({ tvSeconds: 300, calSeconds: 60, mode: 'auto', audio: 'tv', volume: 80, diretta: EURONEWS, foglio: null, ...leggi(IMPOSTAZIONI) });
+export const impostazioni = () => ({ tvSeconds: 300, calSeconds: 60, mode: 'auto', audio: 'tv', volume: 80, sorgente: 'rai', diretta: EURONEWS, foglio: null, ...leggi(IMPOSTAZIONI) });
 export const salva = modifiche => scrivi(IMPOSTAZIONI, { ...impostazioni(), ...modifiche });
 
 /** Impegni dei prossimi giorni e stato della lettura. */

@@ -27,7 +27,16 @@ Dove Windows blocca l'exe, apri [Regia Schermo nel browser](https://ai-scuola.gi
 2. Premi "Apri lo schermo" e, se serve, trascina la finestra sullo schermo esterno.
 3. In quella finestra premi "Avvia a tutto schermo". Per uscire premi Esc.
 
-La versione web trasmette Euronews in italiano da YouTube, oppure un'altra diretta di YouTube scelta dal pannello. YouTube può inserire pubblicità: dopo pochi secondi la copre il calendario. Rai News 24 c'è solo nel programma, perché Rai permette di incorporare la diretta solo a siti autorizzati. Impostazioni, link e copia del foglio restano nel browser in uso. Il browser si collega a YouTube per la diretta e a Google per il foglio; a computer riavviato bisogna riaprire e avviare lo schermo.
+La versione web trasmette Rai News 24. Rai non consente di mostrarla dentro altri siti, quindi il pannello apre la pagina ufficiale di RaiPlay sullo schermo e, quando tocca al calendario, gli apre sopra una finestra che poi chiude. Per questo:
+
+- nella finestra di RaiPlay la diretta, il volume e lo schermo intero (F11) si avviano a mano;
+- vanno consentiti i popup per questo sito, e il pannello deve restare aperto;
+- il calendario ha in alto la barra della finestra, e l'audio della diretta continua anche mentre lo si vede;
+- a ogni cambio la finestra va in primo piano: meglio non usare il computer per altro.
+
+In alternativa si può scegliere dal pannello una diretta di YouTube, per esempio Euronews in italiano: lì un solo schermo intero contiene tutto e l'audio si regola dal pannello, ma YouTube può inserire pubblicità, che dopo pochi secondi viene coperta dal calendario.
+
+Impostazioni, link e copia del foglio restano nel browser in uso. Il browser si collega a RaiPlay o YouTube per la diretta e a Google per il foglio; a computer riavviato bisogna riaprire e avviare lo schermo.
 
 ### Come si usa
 
@@ -101,7 +110,16 @@ Where Windows blocks the exe, open [Regia Schermo in the browser](https://ai-scu
 2. Press "Apri lo schermo" (open the screen) and, if needed, drag the window to the external screen.
 3. In that window press "Avvia a tutto schermo" (start full screen). Press Esc to leave.
 
-The web version plays Euronews in Italian from YouTube, or another YouTube live stream chosen in the panel. YouTube may insert adverts: after a few seconds the calendar covers them. Rai News 24 is only in the program, because Rai lets only authorised sites embed its stream. Settings, the link and the copy of the sheet stay in the browser you use. The browser connects to YouTube for the stream and to Google for the sheet; after restarting the computer you need to open and start the screen again.
+The web version plays Rai News 24. Rai does not allow it to be shown inside other sites, so the panel opens the official RaiPlay page on the screen and, when it is the calendar's turn, opens a window on top of it and then closes it. For this reason:
+
+- in the RaiPlay window you start the stream, the volume and full screen (F11) by hand;
+- pop-ups must be allowed for this site, and the panel must stay open;
+- the calendar has a window title bar at the top, and the stream's audio continues while the calendar is shown;
+- each switch brings a window to the front: avoid using the computer for anything else.
+
+Alternatively you can choose a YouTube live stream in the panel, such as Euronews in Italian: there a single full screen holds everything and the audio is set from the panel, but YouTube may insert adverts, which the calendar covers after a few seconds.
+
+Settings, the link and the copy of the sheet stay in the browser you use. The browser connects to RaiPlay or YouTube for the stream and to Google for the sheet; after restarting the computer you need to open and start the screen again.
 
 ### How to use it
 

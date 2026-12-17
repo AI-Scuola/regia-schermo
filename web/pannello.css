@@ -1,6 +1,7 @@
 #onda { background: var(--velo); padding-block: 1.75rem; }
 #onda p { margin: 0; }
 #stato { font-weight: 600; }
+#schermo-errore { margin-top: .75rem !important; }
 #conto { font-variant-numeric: tabular-nums; min-height: 1.5em; }
 .riga { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
 main > section { max-width: 46rem; margin-block: 2.5rem; }
@@ -10,9 +11,9 @@ main li + li { margin-top: .25rem; }
 fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 legend { padding: 0; font-weight: 600; color: var(--petrolio); }
 .nascosto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-#modi label { display: flex; align-items: center; gap: .625rem; min-height: 2.75rem; cursor: pointer; }
-#modi input { width: 1.25rem; height: 1.25rem; margin: 0; }
-#modi { margin-top: .5rem; }
+.scelte label { display: flex; align-items: center; gap: .625rem; min-height: 2.75rem; cursor: pointer; }
+.scelte input { width: 1.25rem; height: 1.25rem; margin: 0; }
+.scelte { margin-top: .5rem; }
 .durate { display: flex; flex-wrap: wrap; gap: 1.25rem 3rem; margin-top: 1rem; }
 .durate label { display: inline-grid; width: 6.5rem; margin: .375rem .75rem 0 0; font-weight: 400; }
 .durate .largo { display: grid; width: min(100%, 18rem); font-weight: 600; }

@@ -21,8 +21,10 @@
   <p id="stato" role="status"></p>
   <h1 id="scena"></h1>
   <p id="conto" class="nr-tenue"></p>
+  <p id="schermo-errore" class="nr-messaggio errore" role="alert" hidden></p>
   <div class="riga">
     <button id="apri" class="nr-bottone primario">Apri lo schermo</button>
+    <button id="avvia" class="nr-bottone primario">Avvia l’alternanza</button>
     <button id="cambia" class="nr-bottone">Cambia adesso</button>
     <button id="chiudi" class="nr-bottone">Chiudi lo schermo</button>
   </div>
@@ -31,7 +33,14 @@
 <main class="nr-largo">
   <section id="guida">
     <h2>Per iniziare</h2>
-    <ol>
+    <ol data-sorgente="rai">
+      <li>Collega lo schermo esterno, premi Windows+P e scegli “Estendi”.</li>
+      <li>Premi “Apri lo schermo”: si apre la pagina di RaiPlay. Se il browser chiede di gestire le finestre su tutti gli schermi, consenti; altrimenti trascinala sullo schermo esterno.</li>
+      <li>Nella finestra di RaiPlay rispondi alla richiesta sui cookie, avvia la diretta, regola il volume e premi F11. Non usare il tasto “schermo intero” del video: si chiuderebbe all’arrivo del calendario.</li>
+      <li>Torna qui e premi “Avvia l’alternanza”. Dopo 10 secondi compare il calendario: se il browser lo blocca, consenti i popup per questo sito.</li>
+      <li>Lascia aperta questa pagina: è lei che alterna. Se sotto il calendario resta una striscia, nascondi la barra delle applicazioni: Impostazioni di Windows, Personalizzazione, Barra delle applicazioni.</li>
+    </ol>
+    <ol data-sorgente="youtube">
       <li>Collega lo schermo esterno, premi Windows+P e scegli “Estendi”.</li>
       <li>Premi “Apri lo schermo”. Se il browser chiede di gestire le finestre su tutti gli schermi, consenti: la finestra si apre già su quello giusto. Altrimenti trascinala lì.</li>
       <li>In quella finestra premi “Avvia a tutto schermo”. Tieni aperto il browser.</li>
@@ -40,7 +49,7 @@
 
   <section>
     <h2>Cosa mostrare</h2>
-    <fieldset id="modi"><legend class="nascosto">Cosa mostrare</legend>
+    <fieldset id="modi" class="scelte"><legend class="nascosto">Cosa mostrare</legend>
       <label><input type="radio" name="modo" value="auto"> Alterna diretta e calendario</label>
       <label><input type="radio" name="modo" value="tv"> Solo la diretta</label>
       <label><input type="radio" name="modo" value="cal"> Solo il calendario</label>
@@ -58,6 +67,12 @@
 
   <section>
     <h2>Diretta</h2>
+    <fieldset id="sorgenti" class="scelte"><legend class="nascosto">Da dove viene la diretta</legend>
+      <label><input type="radio" name="sorgente" value="rai"> Rai News 24, da RaiPlay</label>
+      <label><input type="radio" name="sorgente" value="youtube"> Una diretta di YouTube</label>
+    </fieldset>
+    <p data-sorgente="rai">Il volume si regola nella finestra di RaiPlay. Se è acceso, si sente anche durante il calendario.</p>
+    <div data-sorgente="youtube">
     <p id="diretta-stato"></p>
     <div class="durate">
       <label class="nr-campo largo">Audio <select id="audio">
@@ -68,7 +83,7 @@
     </div>
     <details>
       <summary>Cambia diretta</summary>
-      <p>Puoi usare una diretta di YouTube, se il canale consente di mostrarla in altri siti. Rai News 24 non è disponibile qui: Rai permette di incorporarla solo a siti autorizzati.</p>
+      <p>Puoi usare una diretta di YouTube, se il canale consente di mostrarla in altri siti.</p>
       <form id="diretta">
         <label class="nr-campo">Link della diretta su YouTube
           <input id="diretta-link" type="url" autocomplete="off" required placeholder="https://www.youtube.com/watch?v=…" aria-describedby="diretta-errore"></label>
@@ -77,6 +92,7 @@
         <button type="button" id="euronews" class="nr-bottone">Torna a Euronews</button></div>
       </form>
     </details>
+    </div>
   </section>
 
   <section>

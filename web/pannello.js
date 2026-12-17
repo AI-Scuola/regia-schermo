@@ -1,28 +1,37 @@
 import { EURONEWS, linkDiretta, impostazioni, salva, calendario, collegaFoglio, aggiornaFoglio, caricaCopia, scollega, alCambio, canale } from './dati.js';
+import * as rai from './rai.js';
 
 const $ = id => document.getElementById(id);
 const $$ = sel => document.querySelectorAll(sel);
+let bloccata = ''; // avviso se il browser non lascia aprire lo schermo
 let schermo = null, sentito = 0; // ultimo stato ricevuto dalla finestra dello schermo
 
 // ---------- Schermo ----------
+const conRai = () => impostazioni().sorgente === 'rai';
+const nomeDiretta = () => conRai() ? 'Rai News 24' : impostazioni().diretta.nome;
 function mostraSchermo() {
-  const aperto = schermo && Date.now() - sentito < 5000, inOnda = aperto && schermo.pronto;
+  if (conRai()) schermo = rai.stato;
+  const aperto = conRai() ? rai.stato.aperta : schermo && Date.now() - sentito < 5000, inOnda = aperto && schermo.pronto;
   $('stato').textContent = inOnda ? (schermo.scena === 'tv' && !schermo.tvPronta ? 'La diretta non è pronta: intanto sullo schermo si vede il calendario' : 'In onda sullo schermo') : aperto ? 'Schermo aperto, da avviare' : 'Nessuno schermo aperto';
-  $('scena').textContent = inOnda ? (schermo.scena === 'tv' ? impostazioni().diretta.nome : 'Calendario') : aperto ? 'Prepara lo schermo' : 'Schermo spento';
+  $('scena').textContent = inOnda ? (schermo.scena === 'tv' ? nomeDiretta() : 'Calendario') : aperto ? 'Prepara lo schermo' : 'Schermo spento';
   let conto = '';
   if (inOnda && schermo.fine) {
     const s = Math.max(0, Math.ceil((schermo.fine - Date.now()) / 1000));
-    conto = `${schermo.scena === 'tv' ? 'Calendario' : impostazioni().diretta.nome} tra ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    conto = `${schermo.scena === 'tv' ? 'Calendario' : nomeDiretta()} tra ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   } else if (inOnda) conto = 'Fisso, finché non scegli di alternare';
-  else if (aperto) conto = 'Nella finestra dello schermo premi “Avvia a tutto schermo”';
-  $('conto').textContent = conto;
+  else if (aperto) conto = conRai() ? 'Avvia la diretta nella finestra di RaiPlay e premi F11, poi torna qui' : 'Nella finestra dello schermo premi “Avvia a tutto schermo”';
+  $('conto').textContent = conto || bloccata;
+  const errore = conRai() ? rai.stato.errore : '';
+  if ($('schermo-errore').textContent !== errore) $('schermo-errore').textContent = errore;
+  $('schermo-errore').hidden = !errore;
+  $('avvia').hidden = !(conRai() && aperto && !inOnda);
   $('apri').hidden = aperto;
   $('chiudi').hidden = !aperto;
   $('cambia').hidden = !inOnda;
   $('guida').hidden = inOnda;
 }
 canale.onmessage = ({ data }) => {
-  if (data.tipo !== 'stato') return;
+  if (data.tipo !== 'stato' || conRai()) return;
   schermo = data;
   sentito = Date.now();
   mostraSchermo();
@@ -38,13 +47,26 @@ $('apri').onclick = async () => {
       s = d.screens.find(x => !x.isPrimary) ?? null;
     } catch { /* permesso negato: si trascina a mano */ }
   }
-  const dove = s ? `left=${s.availLeft},top=${s.availTop},width=${s.availWidth},height=${s.availHeight}` : 'width=1280,height=800';
-  if (!open('schermo.html', 'regia-schermo', `popup,${dove}`)) {
-    $('conto').textContent = 'Il browser ha bloccato la finestra: consenti i popup per questo sito e riprova';
-  }
+  bloccata = '';
+  const riuscito = conRai() ? rai.apri(s) : apriSchermo(s);
+  if (!riuscito) bloccata = 'Il browser ha bloccato la finestra: consenti i popup per questo sito e riprova';
+  mostraSchermo();
 };
-$('chiudi').onclick = () => { canale.postMessage({ tipo: 'chiudi' }); sentito = 0; mostraSchermo(); };
+function apriSchermo(s) {
+  const dove = s ? `left=${s.availLeft},top=${s.availTop},width=${s.availWidth},height=${s.availHeight}` : 'width=1280,height=800';
+  return !!open('schermo.html', 'regia-schermo', `popup,${dove}`);
+}
+$('avvia').onclick = () => { rai.avvia(); mostraSchermo(); };
+function chiudiSchermo() { canale.postMessage({ tipo: 'chiudi' }); rai.chiudi(); sentito = 0; mostraSchermo(); }
+$('chiudi').onclick = chiudiSchermo;
 $('cambia').onclick = () => {
+  if (conRai()) {
+    const altra = rai.stato.scena === 'tv' ? 'cal' : 'tv';
+    salva({ mode: 'auto' });
+    mostraImpostazioni();
+    rai.vai(altra);
+    return mostraSchermo();
+  }
   // "Cambia adesso" da una sorgente fissa riprende l'alternanza.
   if (impostazioni().mode !== 'auto') { salva({ mode: 'auto' }); mostraImpostazioni(); setTimeout(() => canale.postMessage({ tipo: 'cambia' }), 200); }
   else canale.postMessage({ tipo: 'cambia' });
@@ -56,6 +78,8 @@ function mostraImpostazioni() {
   const { nome, video } = i.diretta;
   $('diretta-stato').textContent = video || nome === 'Diretta' ? 'In uso una diretta di YouTube scelta da te.' : `In uso ${nome} in italiano, da YouTube.`;
   $('euronews').hidden = nome === EURONEWS.nome;
+  for (const r of $$('[name=sorgente]')) r.checked = r.value === i.sorgente;
+  for (const e of $$('[data-sorgente]')) e.hidden = e.dataset.sorgente !== i.sorgente;
   $('audio').value = i.audio;
   $('volume').value = i.volume;
   for (const r of $$('[name=modo]')) r.checked = r.value === i.mode;
@@ -78,6 +102,7 @@ $('diretta').onsubmit = e => {
   mostraImpostazioni();
 };
 $('euronews').onclick = () => { salva({ diretta: EURONEWS }); mostraImpostazioni(); };
+$('sorgenti').onchange = e => { chiudiSchermo(); salva({ sorgente: e.target.value }); mostraImpostazioni(); mostraSchermo(); };
 $('modi').onchange = e => salva({ mode: e.target.value });
 for (const f of $$('[data-chiave]')) f.onchange = () => {
   const totale = Math.round(Number(f.querySelector('.m').value) * 60 + Number(f.querySelector('.s').value));
