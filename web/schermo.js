@@ -36,7 +36,7 @@ window.onYouTubeIframeAPIReady = caricaDiretta;
 function segna(ok) {
   if (ok !== tvPronta) { tvPronta = ok; mostra(); racconta(); }
   const ferma = !ok && Date.now() - ultimoMovimento > 8000;
-  $('avviso').textContent = motivo || 'La diretta non parte: controlla la connessione. Puoi avviare comunque, intanto si vedrà il calendario';
+  $('avviso').textContent = motivo || 'In attesa della diretta: può esserci una pubblicità di YouTube. Puoi avviare comunque, intanto si vedrà il calendario';
   $('avviso').hidden = ok || !(motivo || ferma);
 }
 let silenzioForzato = false;
@@ -62,7 +62,9 @@ setInterval(() => {
   }
   const fermaDa = Date.now() - ultimoMovimento;
   if (fermaDa > 8000) segna(false);
-  if (fermaDa > 20_000 && Date.now() - ultimoAvvio > 30_000) { const m = motivo; caricaDiretta(); motivo = m; }
+  // Durante la pubblicità di YouTube il tempo della diretta è fermo: ricaricare presto ne farebbe partire altra.
+  const attesa = motivo ? 30_000 : 180_000;
+  if (fermaDa > 20_000 && Date.now() - ultimoAvvio > attesa) { const m = motivo; caricaDiretta(); motivo = m; }
 }, 1000);
 
 // ---------- Regia ----------

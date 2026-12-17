@@ -27,7 +27,7 @@ Dove Windows blocca l'exe, apri [Regia Schermo nel browser](https://ai-scuola.gi
 2. Premi "Apri lo schermo" e, se serve, trascina la finestra sullo schermo esterno.
 3. In quella finestra premi "Avvia a tutto schermo". Per uscire premi Esc.
 
-La versione web trasmette Euronews in italiano da YouTube, oppure un'altra diretta di YouTube scelta dal pannello. Rai News 24 c'è solo nel programma, perché Rai permette di incorporare la diretta solo a siti autorizzati. Impostazioni, link e copia del foglio restano nel browser in uso. Il browser si collega a YouTube per la diretta e a Google per il foglio; a computer riavviato bisogna riaprire e avviare lo schermo.
+La versione web trasmette Euronews in italiano da YouTube, oppure un'altra diretta di YouTube scelta dal pannello. YouTube può inserire pubblicità: dopo pochi secondi la copre il calendario. Rai News 24 c'è solo nel programma, perché Rai permette di incorporare la diretta solo a siti autorizzati. Impostazioni, link e copia del foglio restano nel browser in uso. Il browser si collega a YouTube per la diretta e a Google per il foglio; a computer riavviato bisogna riaprire e avviare lo schermo.
 
 ### Come si usa
 
@@ -101,7 +101,7 @@ Where Windows blocks the exe, open [Regia Schermo in the browser](https://ai-scu
 2. Press "Apri lo schermo" (open the screen) and, if needed, drag the window to the external screen.
 3. In that window press "Avvia a tutto schermo" (start full screen). Press Esc to leave.
 
-The web version plays Euronews in Italian from YouTube, or another YouTube live stream chosen in the panel. Rai News 24 is only in the program, because Rai lets only authorised sites embed its stream. Settings, the link and the copy of the sheet stay in the browser you use. The browser connects to YouTube for the stream and to Google for the sheet; after restarting the computer you need to open and start the screen again.
+The web version plays Euronews in Italian from YouTube, or another YouTube live stream chosen in the panel. YouTube may insert adverts: after a few seconds the calendar covers them. Rai News 24 is only in the program, because Rai lets only authorised sites embed its stream. Settings, the link and the copy of the sheet stay in the browser you use. The browser connects to YouTube for the stream and to Google for the sheet; after restarting the computer you need to open and start the screen again.
 
 ### How to use it
 
