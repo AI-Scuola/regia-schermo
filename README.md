@@ -19,33 +19,49 @@ Regia Schermo alterna su un unico schermo la diretta di Rai News 24 e gli impegn
 - Windows con Google Chrome o Microsoft Edge.
 - Una connessione a Internet per la diretta e per aggiornare il calendario. La diretta è disponibile solo dall'Italia.
 
-### Versione web
+### Installazione da terminale
 
-Dove Windows blocca l'exe, apri [Regia Schermo nel browser](https://ai-scuola.github.io/regia-schermo/) con Chrome o Edge: non si installa nulla.
+Non servono permessi di amministratore. Apri PowerShell dal menu Start, incolla questi comandi e premi Invio:
 
-1. Collega lo schermo esterno, premi Windows+P e scegli "Estendi".
-2. Premi "Apri lo schermo" e, se serve, trascina la finestra sullo schermo esterno.
-3. Nella finestra di RaiPlay avvia la diretta, regola il volume e premi F11.
-4. Torna al pannello e premi "Avvia l'alternanza". Dopo 10 secondi compare il calendario: se il browser lo blocca, consenti i popup per questo sito.
+```powershell
+New-Item -ItemType Directory -Force "$HOME\RegiaSchermo\node"
+cd "$HOME\RegiaSchermo"
+curl.exe -fL -o app.zip https://github.com/AI-Scuola/regia-schermo/archive/refs/heads/main.zip
+tar.exe -xf app.zip --strip-components=1
+curl.exe -fL -o node.zip https://nodejs.org/dist/v26.15.0/node-v26.15.0-win-x64.zip
+tar.exe -xf node.zip -C node --strip-components=1
+Remove-Item app.zip, node.zip
+```
 
-La versione web trasmette Rai News 24. Rai non consente di mostrarla dentro altri siti, quindi il pannello apre la pagina ufficiale di RaiPlay sullo schermo e, quando tocca al calendario, gli apre sopra una finestra che poi chiude. Per questo:
+Programma e Node.js finiscono nella cartella `RegiaSchermo` del tuo utente. Per avviare:
 
-- nella finestra di RaiPlay la diretta, il volume e lo schermo intero (F11) si avviano a mano;
-- vanno consentiti i popup per questo sito, e il pannello deve restare aperto;
-- il calendario ha in alto la barra della finestra, e l'audio della diretta continua anche mentre lo si vede;
-- a ogni cambio la finestra va in primo piano: meglio non usare il computer per altro.
+```powershell
+& "$HOME\RegiaSchermo\Avvia Regia.bat"
+```
 
-In alternativa si può scegliere dal pannello una diretta di YouTube, per esempio Euronews in italiano: lì un solo schermo intero contiene tutto e l'audio si regola dal pannello, ma YouTube può inserire pubblicità, che dopo pochi secondi viene coperta dal calendario.
+Per avere un'icona sul desktop, una volta sola:
 
-Impostazioni, link e copia del foglio restano nel browser in uso. Il browser si collega a RaiPlay o YouTube per la diretta e a Google per il foglio; a computer riavviato bisogna riaprire e avviare lo schermo.
+```powershell
+$l = (New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Desktop') + '\Regia Schermo.lnk'); $l.TargetPath = "$HOME\RegiaSchermo\Avvia Regia.bat"; $l.Save()
+```
+
+Per aggiornare, chiudi il programma e usa questi comandi. Le impostazioni restano:
+
+```powershell
+cd "$HOME\RegiaSchermo"
+curl.exe -fL -o app.zip https://github.com/AI-Scuola/regia-schermo/archive/refs/heads/main.zip
+tar.exe -xf app.zip --strip-components=1
+Remove-Item app.zip
+```
+
+Per disinstallare, cancella la cartella `RegiaSchermo`.
 
 ### Come si usa
 
-1. Scarica [RegiaSchermo.exe](https://github.com/AI-Scuola/regia-schermo/releases/latest/download/RegiaSchermo.exe) e mettilo in una cartella tutta sua.
-2. Fai doppio clic: si apre il pannello nel browser. Non serve installare altro. Se compare "PC protetto da Windows", scegli "Ulteriori informazioni" e poi "Esegui comunque": l'exe non ha una firma digitale.
-3. Collega lo schermo esterno, premi Windows+P e scegli "Estendi".
-4. Nel pannello premi "Apri a tutto schermo".
-5. Imposta le durate e collega il calendario.
+1. Avvia il programma: si apre il pannello nel browser.
+2. Collega lo schermo esterno, premi Windows+P e scegli "Estendi".
+3. Nel pannello premi "Apri a tutto schermo".
+4. Imposta le durate e collega il calendario.
 
 Per spegnere tutto, premi "Chiudi" nel pannello e poi chiudi la finestra nera di avvio.
 
@@ -65,6 +81,26 @@ Il foglio deve avere, per ogni mese, una riga con anno e nome del mese, una con 
 - **Si vede solo il calendario:** controlla nel pannello che sia scelto "Alterna" e che il computer sia connesso a Internet.
 - **Il pannello dice che la regia non è raggiungibile:** riavvia il programma.
 
+### Versione web
+
+Se non puoi installare il programma, apri [Regia Schermo nel browser](https://ai-scuola.github.io/regia-schermo/) con Chrome o Edge: non si installa nulla.
+
+1. Collega lo schermo esterno, premi Windows+P e scegli "Estendi".
+2. Premi "Apri lo schermo" e, se serve, trascina la finestra sullo schermo esterno.
+3. Nella finestra di RaiPlay avvia la diretta, regola il volume e premi F11.
+4. Torna al pannello e premi "Avvia l'alternanza". Dopo 10 secondi compare il calendario: se il browser lo blocca, consenti i popup per questo sito.
+
+La versione web trasmette Rai News 24. Rai non consente di mostrarla dentro altri siti, quindi il pannello apre la pagina ufficiale di RaiPlay sullo schermo e, quando tocca al calendario, gli apre sopra una finestra che poi chiude. Per questo:
+
+- nella finestra di RaiPlay la diretta, il volume e lo schermo intero (F11) si avviano a mano;
+- vanno consentiti i popup per questo sito, e il pannello deve restare aperto;
+- il calendario ha in alto la barra della finestra, e l'audio della diretta continua anche mentre lo si vede;
+- a ogni cambio la finestra va in primo piano: meglio non usare il computer per altro.
+
+In alternativa si può scegliere dal pannello una diretta di YouTube, per esempio Euronews in italiano: lì un solo schermo intero contiene tutto e l'audio si regola dal pannello, ma YouTube può inserire pubblicità, che dopo pochi secondi viene coperta dal calendario.
+
+Impostazioni, link e copia del foglio restano nel browser in uso. Il browser si collega a RaiPlay o YouTube per la diretta e a Google per il foglio; a computer riavviato bisogna riaprire e avviare lo schermo.
+
 ### Dati e riservatezza
 
 - Le impostazioni, il link e l'ultima copia del foglio restano nella cartella `dati/` accanto al programma, esclusa da Git. Non condividerla.
@@ -78,9 +114,9 @@ Il software non contiene né registra trasmissioni: riproduce la diretta dai ser
 
 ### Per chi sviluppa
 
-Senza exe: scarica [lo ZIP](https://github.com/AI-Scuola/regia-schermo/archive/refs/heads/main.zip), installa [Node.js](https://nodejs.org) 20.16 o successivo e fai doppio clic su `Avvia Regia.bat`. Da terminale: `npm install`, poi `npm start` per avviare e `npm test` per i test. La porta predefinita è 4321 e si cambia con la variabile `PORT`.
+Con [Node.js](https://nodejs.org) 20.16 o successivo già installato bastano `npm start` per avviare e `npm test` per i test, senza `npm install`. La porta predefinita è 4321 e si cambia con la variabile `PORT`.
 
-`npm run exe` crea `dist/RegiaSchermo.exe` (Node.js 25.5 o successivo). Per pubblicare una nuova versione, aggiorna il numero in `package.json` e carica un tag, per esempio `v1.0.1`: GitHub compila l'exe e lo aggiunge alle Releases.
+`npm install` e `npm run exe` creano `dist/RegiaSchermo.exe` (Node.js 25.5 o successivo), che Windows può bloccare perché non ha una firma digitale. Per pubblicare una nuova versione, aggiorna il numero in `package.json` e carica un tag, per esempio `v1.0.1`: GitHub compila l'exe e lo aggiunge alle Releases.
 
 Dopo aver clonato il repo, un doppio clic su `Attiva sincronizzazione.bat` allinea ogni commit con GitHub e blocca i file che sembrano riservati.
 
@@ -103,33 +139,49 @@ Regia Schermo ("screen director") alternates the Rai News 24 live stream and the
 - Windows with Google Chrome or Microsoft Edge.
 - An Internet connection for the live stream and calendar updates. The stream is only available from Italy.
 
-### Web version
+### Installing from the terminal
 
-Where Windows blocks the exe, open [Regia Schermo in the browser](https://ai-scuola.github.io/regia-schermo/) with Chrome or Edge: nothing to install.
+Administrator rights are not needed. Open PowerShell from the Start menu, paste these commands and press Enter:
 
-1. Connect the external screen, press Windows+P and choose "Extend".
-2. Press "Apri lo schermo" (open the screen) and, if needed, drag the window to the external screen.
-3. In the RaiPlay window start the stream, set the volume and press F11.
-4. Go back to the panel and press "Avvia l'alternanza" (start alternating). The calendar appears after 10 seconds: if the browser blocks it, allow pop-ups for this site.
+```powershell
+New-Item -ItemType Directory -Force "$HOME\RegiaSchermo\node"
+cd "$HOME\RegiaSchermo"
+curl.exe -fL -o app.zip https://github.com/AI-Scuola/regia-schermo/archive/refs/heads/main.zip
+tar.exe -xf app.zip --strip-components=1
+curl.exe -fL -o node.zip https://nodejs.org/dist/v26.15.0/node-v26.15.0-win-x64.zip
+tar.exe -xf node.zip -C node --strip-components=1
+Remove-Item app.zip, node.zip
+```
 
-The web version plays Rai News 24. Rai does not allow it to be shown inside other sites, so the panel opens the official RaiPlay page on the screen and, when it is the calendar's turn, opens a window on top of it and then closes it. For this reason:
+The program and Node.js go into the `RegiaSchermo` folder of your user. To start:
 
-- in the RaiPlay window you start the stream, the volume and full screen (F11) by hand;
-- pop-ups must be allowed for this site, and the panel must stay open;
-- the calendar has a window title bar at the top, and the stream's audio continues while the calendar is shown;
-- each switch brings a window to the front: avoid using the computer for anything else.
+```powershell
+& "$HOME\RegiaSchermo\Avvia Regia.bat"
+```
 
-Alternatively you can choose a YouTube live stream in the panel, such as Euronews in Italian: there a single full screen holds everything and the audio is set from the panel, but YouTube may insert adverts, which the calendar covers after a few seconds.
+To get a desktop icon, only once:
 
-Settings, the link and the copy of the sheet stay in the browser you use. The browser connects to RaiPlay or YouTube for the stream and to Google for the sheet; after restarting the computer you need to open and start the screen again.
+```powershell
+$l = (New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Desktop') + '\Regia Schermo.lnk'); $l.TargetPath = "$HOME\RegiaSchermo\Avvia Regia.bat"; $l.Save()
+```
+
+To update, close the program and use these commands. Your settings are kept:
+
+```powershell
+cd "$HOME\RegiaSchermo"
+curl.exe -fL -o app.zip https://github.com/AI-Scuola/regia-schermo/archive/refs/heads/main.zip
+tar.exe -xf app.zip --strip-components=1
+Remove-Item app.zip
+```
+
+To uninstall, delete the `RegiaSchermo` folder.
 
 ### How to use it
 
-1. Download [RegiaSchermo.exe](https://github.com/AI-Scuola/regia-schermo/releases/latest/download/RegiaSchermo.exe) and put it in a folder of its own.
-2. Double-click it: the control panel opens in your browser. Nothing else needs installing. If "Windows protected your PC" appears, choose "More info", then "Run anyway": the exe is not digitally signed.
-3. Connect the external screen, press Windows+P and choose "Extend".
-4. In the panel, press "Apri a tutto schermo" (open full screen).
-5. Set the durations ("Durata") and connect your calendar.
+1. Start the program: the control panel opens in your browser.
+2. Connect the external screen, press Windows+P and choose "Extend".
+3. In the panel, press "Apri a tutto schermo" (open full screen).
+4. Set the durations ("Durata") and connect your calendar.
 
 To shut everything down, press "Chiudi" (close) in the panel, then close the black launcher window.
 
@@ -149,6 +201,26 @@ For each month the sheet needs a row with the year and the Italian month name, a
 - **Only the calendar is shown:** check that "Alterna" (alternate) is selected in the panel and that the computer is online.
 - **The panel says the app cannot be reached:** start the program again.
 
+### Web version
+
+If you cannot install the program, open [Regia Schermo in the browser](https://ai-scuola.github.io/regia-schermo/) with Chrome or Edge: nothing to install.
+
+1. Connect the external screen, press Windows+P and choose "Extend".
+2. Press "Apri lo schermo" (open the screen) and, if needed, drag the window to the external screen.
+3. In the RaiPlay window start the stream, set the volume and press F11.
+4. Go back to the panel and press "Avvia l'alternanza" (start alternating). The calendar appears after 10 seconds: if the browser blocks it, allow pop-ups for this site.
+
+The web version plays Rai News 24. Rai does not allow it to be shown inside other sites, so the panel opens the official RaiPlay page on the screen and, when it is the calendar's turn, opens a window on top of it and then closes it. For this reason:
+
+- in the RaiPlay window you start the stream, the volume and full screen (F11) by hand;
+- pop-ups must be allowed for this site, and the panel must stay open;
+- the calendar has a window title bar at the top, and the stream's audio continues while the calendar is shown;
+- each switch brings a window to the front: avoid using the computer for anything else.
+
+Alternatively you can choose a YouTube live stream in the panel, such as Euronews in Italian: there a single full screen holds everything and the audio is set from the panel, but YouTube may insert adverts, which the calendar covers after a few seconds.
+
+Settings, the link and the copy of the sheet stay in the browser you use. The browser connects to RaiPlay or YouTube for the stream and to Google for the sheet; after restarting the computer you need to open and start the screen again.
+
 ### Data and privacy
 
 - Settings, the link and the last copy of the sheet stay in the `dati/` folder next to the program, which Git ignores. Do not share it.
@@ -162,7 +234,7 @@ The software neither contains nor records broadcasts: it plays the live stream f
 
 ### For developers
 
-Without the exe: download [the ZIP](https://github.com/AI-Scuola/regia-schermo/archive/refs/heads/main.zip), install [Node.js](https://nodejs.org) 20.16 or later and double-click `Avvia Regia.bat`. From a terminal: `npm install`, then `npm start` to launch and `npm test` for the tests. `npm run exe` builds `dist/RegiaSchermo.exe` (Node.js 25.5 or later); pushing a tag such as `v1.0.1` makes GitHub build and publish it. The default port is 4321; change it with the `PORT` variable.
+With [Node.js](https://nodejs.org) 20.16 or later already installed, `npm start` launches the program and `npm test` runs the tests, with no `npm install`. `npm install` and `npm run exe` build `dist/RegiaSchermo.exe` (Node.js 25.5 or later), which Windows may block because it is not signed; pushing a tag such as `v1.0.1` makes GitHub build and publish it. The default port is 4321; change it with the `PORT` variable.
 
 After cloning, double-click `Attiva sincronizzazione.bat` to sync every commit with GitHub and block files that look confidential.
 
