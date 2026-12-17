@@ -6,10 +6,10 @@
   "scripts": {
     "start": "node server.js",
     "test": "node --test",
-    "exe": "node crea-exe.js"
+    "exe": "node crea-exe.js",
+    "web": "node crea-web.js"
   },
   "dependencies": {
-    "@fontsource/titillium-web": "^5.3.1",
     "hls.js": "^1.7.5"
   },
   "devDependencies": {

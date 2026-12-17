@@ -19,6 +19,16 @@ Regia Schermo alterna su un unico schermo la diretta di Rai News 24 e gli impegn
 - Windows con Google Chrome o Microsoft Edge.
 - Una connessione a Internet per la diretta e per aggiornare il calendario. La diretta è disponibile solo dall'Italia.
 
+### Versione web
+
+Dove Windows blocca l'exe, apri [Regia Schermo nel browser](https://ai-scuola.github.io/regia-schermo/) con Chrome o Edge: non si installa nulla.
+
+1. Collega lo schermo esterno, premi Windows+P e scegli "Estendi".
+2. Premi "Apri lo schermo" e, se serve, trascina la finestra sullo schermo esterno.
+3. In quella finestra premi "Avvia a tutto schermo". Per uscire premi Esc.
+
+La versione web trasmette Euronews in italiano da YouTube, oppure un'altra diretta di YouTube scelta dal pannello. Rai News 24 c'è solo nel programma, perché Rai permette di incorporare la diretta solo a siti autorizzati. Impostazioni, link e copia del foglio restano nel browser in uso. Il browser si collega a YouTube per la diretta e a Google per il foglio; a computer riavviato bisogna riaprire e avviare lo schermo.
+
 ### Come si usa
 
 1. Scarica [RegiaSchermo.exe](https://github.com/AI-Scuola/regia-schermo/releases/latest/download/RegiaSchermo.exe) e mettilo in una cartella tutta sua.
@@ -82,6 +92,16 @@ Regia Schermo ("screen director") alternates the Rai News 24 live stream and the
 
 - Windows with Google Chrome or Microsoft Edge.
 - An Internet connection for the live stream and calendar updates. The stream is only available from Italy.
+
+### Web version
+
+Where Windows blocks the exe, open [Regia Schermo in the browser](https://ai-scuola.github.io/regia-schermo/) with Chrome or Edge: nothing to install.
+
+1. Connect the external screen, press Windows+P and choose "Extend".
+2. Press "Apri lo schermo" (open the screen) and, if needed, drag the window to the external screen.
+3. In that window press "Avvia a tutto schermo" (start full screen). Press Esc to leave.
+
+The web version plays Euronews in Italian from YouTube, or another YouTube live stream chosen in the panel. Rai News 24 is only in the program, because Rai lets only authorised sites embed its stream. Settings, the link and the copy of the sheet stay in the browser you use. The browser connects to YouTube for the stream and to Google for the sheet; after restarting the computer you need to open and start the screen again.
 
 ### How to use it
 

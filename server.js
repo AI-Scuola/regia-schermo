@@ -4,7 +4,7 @@ import path from 'node:path';
 import { spawn, execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
-import { leggiCalendario, linkFoglio, impegniDiEsempio, chiaveGiorno } from './foglio.js';
+import { leggiCalendario, linkFoglio, impegniDiEsempio, prossimiGiorni } from './foglio.js';
 
 // Nella versione .exe i file dell'app sono dentro l'eseguibile e i dati stanno accanto a esso.
 const sea = process.getBuiltinModule?.('node:sea');
@@ -61,14 +61,6 @@ async function scaricaFoglio({ id, gid }) {
   }
   if (!r.ok) throw new Error(r.status === 404 ? 'Foglio non trovato: ricontrolla il link' : `Google ha risposto ${r.status}`);
   return r.text();
-}
-
-/** Allo schermo arrivano solo i giorni che servono: oggi, domani e il successivo per il cambio di mezzanotte. */
-function prossimiGiorni(impegni) {
-  const ora = new Date();
-  const giorni = [0, 1, 2].map(n => chiaveGiorno(new Date(ora.getFullYear(), ora.getMonth(), ora.getDate() + n)));
-  return impegni.filter(e => giorni.includes(e.date))
-    .sort((x, y) => (x.start ?? '99').localeCompare(y.start ?? '99') || (x.end ?? '').localeCompare(y.end ?? ''));
 }
 
 async function refreshCalendar() {
@@ -167,17 +159,17 @@ const pushState = () => broadcast('state', publicState());
 const pushEvents = () => broadcast('events', events);
 
 // ---------- HTTP ----------
-const FONT = 'node_modules/@fontsource/titillium-web/files/titillium-web-latin-';
 const files = {
   '/': ['public/pannello.html', 'text/html; charset=utf-8'],
   '/schermo': ['public/schermo.html', 'text/html; charset=utf-8'],
   '/schermo.css': ['public/schermo.css', 'text/css; charset=utf-8'],
   '/schermo.js': ['public/schermo.js', 'text/javascript; charset=utf-8'],
+  '/calendario.js': ['public/calendario.js', 'text/javascript; charset=utf-8'],
   '/pannello.css': ['public/pannello.css', 'text/css; charset=utf-8'],
   '/pannello.js': ['public/pannello.js', 'text/javascript; charset=utf-8'],
   '/hls.js': ['node_modules/hls.js/dist/hls.min.js', 'text/javascript; charset=utf-8'],
   '/logo.png': ['public/logo.png', 'image/png'],
-  ...Object.fromEntries([400, 600, 700].map(p => [`/font-${p}.woff2`, [`${FONT}${p}-normal.woff2`, 'font/woff2']])),
+  ...Object.fromEntries([400, 600, 700].map(p => [`/font/titillium-${p}.woff2`, [`public/font/titillium-${p}.woff2`, 'font/woff2']])),
 };
 const allowedHosts = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`]);
 

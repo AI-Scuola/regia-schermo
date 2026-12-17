@@ -4,9 +4,9 @@ import { build } from 'esbuild';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 
-const font = [400, 600, 700].map(p => `node_modules/@fontsource/titillium-web/files/titillium-web-latin-${p}-normal.woff2`);
-const pages = fs.readdirSync('public').map(f => `public/${f}`);
-const assets = Object.fromEntries([...pages, 'node_modules/hls.js/dist/hls.min.js', ...font].map(f => [f, f]));
+const pages = [...fs.readFileSync('server.js', 'utf8').matchAll(/\['(public\/[^']+)'/g)].map(m => m[1])
+  .concat([400, 600, 700].map(p => `public/font/titillium-${p}.woff2`));
+const assets = Object.fromEntries([...pages, 'node_modules/hls.js/dist/hls.min.js'].map(f => [f, f]));
 
 fs.mkdirSync('dist', { recursive: true });
 await build({

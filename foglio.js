@@ -159,6 +159,14 @@ export function linkFoglio(valore) {
   return { id, gid };
 }
 
+/** Allo schermo arrivano solo i giorni che servono: oggi, domani e il successivo per il cambio di mezzanotte. */
+export function prossimiGiorni(impegni) {
+  const ora = new Date();
+  const giorni = [0, 1, 2].map(n => chiaveGiorno(new Date(ora.getFullYear(), ora.getMonth(), ora.getDate() + n)));
+  return impegni.filter(e => giorni.includes(e.date))
+    .sort((x, y) => (x.start ?? '99').localeCompare(y.start ?? '99') || (x.end ?? '').localeCompare(y.end ?? ''));
+}
+
 /** Impegni finti, mostrati finché non si collega un foglio. */
 export function impegniDiEsempio(ora = new Date()) {
   const giorno = n => chiaveGiorno(new Date(ora.getFullYear(), ora.getMonth(), ora.getDate() + n));
