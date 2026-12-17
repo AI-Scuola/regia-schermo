@@ -1,4 +1,4 @@
-// Calendario a tutto schermo e transizioni con la TV: usato sia dal programma sia dalla webapp.
+// Calendario a tutto schermo e transizioni con la TV.
 const $ = id => document.getElementById(id);
 const video = $('tv'), cal = $('cal');
 let events = [], source = null;

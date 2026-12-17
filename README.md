@@ -9,7 +9,6 @@ Regia Schermo alterna su un unico schermo la diretta di Rai News 24 e gli impegn
 ### Cosa fa
 
 - Alterna TV e calendario con le durate che scegli, usando quattro transizioni diverse.
-- Mostra in grande l'impegno in corso o il prossimo, la linea della giornata e i quattro giorni successivi.
 - Mette in grande gli impegni di oggi, con quello in corso in evidenza, e a lato, più discreti, quelli di domani.
 - Se la diretta non è disponibile, lascia visibile il calendario e riprova da sola.
 - Si comanda da un pannello: durate, cambio immediato, sorgente fissa, audio e calendario.
@@ -83,26 +82,6 @@ Il foglio deve avere, per ogni mese, una riga con anno e nome del mese, una con 
 - **Si vede solo il calendario:** controlla nel pannello che sia scelto "Alterna" e che il computer sia connesso a Internet.
 - **Il pannello dice che la regia non è raggiungibile:** riavvia il programma.
 
-### Versione web
-
-Se non puoi installare il programma, apri [Regia Schermo nel browser](https://ai-scuola.github.io/regia-schermo/) con Chrome o Edge: non si installa nulla.
-
-1. Collega lo schermo esterno, premi Windows+P e scegli "Estendi".
-2. Premi "Apri lo schermo" e, se serve, trascina la finestra sullo schermo esterno.
-3. Nella finestra di RaiPlay avvia la diretta, regola il volume e premi F11.
-4. Torna al pannello e premi "Avvia l'alternanza". Dopo 10 secondi compare il calendario: se il browser lo blocca, consenti i popup per questo sito.
-
-La versione web trasmette Rai News 24. Rai non consente di mostrarla dentro altri siti, quindi il pannello apre la pagina ufficiale di RaiPlay sullo schermo e, quando tocca al calendario, gli apre sopra una finestra che poi chiude. Per questo:
-
-- nella finestra di RaiPlay la diretta, il volume e lo schermo intero (F11) si avviano a mano;
-- vanno consentiti i popup per questo sito, e il pannello deve restare aperto;
-- il calendario ha in alto la barra della finestra, e l'audio della diretta continua anche mentre lo si vede;
-- a ogni cambio la finestra va in primo piano: meglio non usare il computer per altro.
-
-In alternativa si può scegliere dal pannello una diretta di YouTube, per esempio Euronews in italiano: lì un solo schermo intero contiene tutto e l'audio si regola dal pannello, ma YouTube può inserire pubblicità, che dopo pochi secondi viene coperta dal calendario.
-
-Impostazioni, link e copia del foglio restano nel browser in uso. Il browser si collega a RaiPlay o YouTube per la diretta e a Google per il foglio; a computer riavviato bisogna riaprire e avviare lo schermo.
-
 ### Dati e riservatezza
 
 - Le impostazioni, il link e l'ultima copia del foglio restano nella cartella `dati/` accanto al programma, esclusa da Git. Non condividerla.
@@ -118,7 +97,7 @@ Il software non contiene né registra trasmissioni: riproduce la diretta dai ser
 
 Con [Node.js](https://nodejs.org) 20.16 o successivo già installato bastano `npm start` per avviare e `npm test` per i test, senza `npm install`. La porta predefinita è 4321 e si cambia con la variabile `PORT`.
 
-`npm install` e `npm run exe` creano `dist/RegiaSchermo.exe` (Node.js 25.5 o successivo), che Windows può bloccare perché non ha una firma digitale. Per pubblicare una nuova versione, aggiorna il numero in `package.json` e carica un tag, per esempio `v1.0.1`: GitHub compila l'exe e lo aggiunge alle Releases.
+L'installazione scarica sempre il ramo `main`: ogni modifica caricata lì è subito disponibile a chi installa o aggiorna.
 
 Dopo aver clonato il repo, un doppio clic su `Attiva sincronizzazione.bat` allinea ogni commit con GitHub e blocca i file che sembrano riservati.
 
@@ -131,7 +110,6 @@ Regia Schermo ("screen director") alternates the Rai News 24 live stream and the
 ### What it does
 
 - Alternates TV and calendar for the durations you choose, using four different transitions.
-- Shows the current or next event in large type, the day's timeline and the following four days.
 - Shows today's events large, highlighting the one in progress, with tomorrow's in a quieter side column.
 - If the live stream is unavailable, keeps the calendar on screen and retries by itself.
 - Is run from a control panel: durations, instant switch, fixed source, audio and calendar.
@@ -205,26 +183,6 @@ For each month the sheet needs a row with the year and the Italian month name, a
 - **Only the calendar is shown:** check that "Alterna" (alternate) is selected in the panel and that the computer is online.
 - **The panel says the app cannot be reached:** start the program again.
 
-### Web version
-
-If you cannot install the program, open [Regia Schermo in the browser](https://ai-scuola.github.io/regia-schermo/) with Chrome or Edge: nothing to install.
-
-1. Connect the external screen, press Windows+P and choose "Extend".
-2. Press "Apri lo schermo" (open the screen) and, if needed, drag the window to the external screen.
-3. In the RaiPlay window start the stream, set the volume and press F11.
-4. Go back to the panel and press "Avvia l'alternanza" (start alternating). The calendar appears after 10 seconds: if the browser blocks it, allow pop-ups for this site.
-
-The web version plays Rai News 24. Rai does not allow it to be shown inside other sites, so the panel opens the official RaiPlay page on the screen and, when it is the calendar's turn, opens a window on top of it and then closes it. For this reason:
-
-- in the RaiPlay window you start the stream, the volume and full screen (F11) by hand;
-- pop-ups must be allowed for this site, and the panel must stay open;
-- the calendar has a window title bar at the top, and the stream's audio continues while the calendar is shown;
-- each switch brings a window to the front: avoid using the computer for anything else.
-
-Alternatively you can choose a YouTube live stream in the panel, such as Euronews in Italian: there a single full screen holds everything and the audio is set from the panel, but YouTube may insert adverts, which the calendar covers after a few seconds.
-
-Settings, the link and the copy of the sheet stay in the browser you use. The browser connects to RaiPlay or YouTube for the stream and to Google for the sheet; after restarting the computer you need to open and start the screen again.
-
 ### Data and privacy
 
 - Settings, the link and the last copy of the sheet stay in the `dati/` folder next to the program, which Git ignores. Do not share it.
@@ -238,7 +196,7 @@ The software neither contains nor records broadcasts: it plays the live stream f
 
 ### For developers
 
-With [Node.js](https://nodejs.org) 20.16 or later already installed, `npm start` launches the program and `npm test` runs the tests, with no `npm install`. `npm install` and `npm run exe` build `dist/RegiaSchermo.exe` (Node.js 25.5 or later), which Windows may block because it is not signed; pushing a tag such as `v1.0.1` makes GitHub build and publish it. The default port is 4321; change it with the `PORT` variable.
+With [Node.js](https://nodejs.org) 20.16 or later already installed, `npm start` launches the program and `npm test` runs the tests, with no `npm install`. The installation always downloads the `main` branch, so every change pushed there is immediately available to anyone installing or updating. The default port is 4321; change it with the `PORT` variable.
 
 After cloning, double-click `Attiva sincronizzazione.bat` to sync every commit with GitHub and block files that look confidential.
 
