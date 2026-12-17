@@ -36,7 +36,7 @@ window.onYouTubeIframeAPIReady = caricaDiretta;
 function segna(ok) {
   if (ok !== tvPronta) { tvPronta = ok; mostra(); racconta(); }
   const ferma = !ok && Date.now() - ultimoMovimento > 8000;
-  $('avviso').textContent = motivo || 'In attesa della diretta: può esserci una pubblicità di YouTube. Puoi avviare comunque, intanto si vedrà il calendario';
+  $('avviso').textContent = motivo || 'In attesa della diretta: se c’è una pubblicità puoi premere “Salta”. Puoi anche avviare subito: intanto si vedrà il calendario';
   $('avviso').hidden = ok || !(motivo || ferma);
 }
 let silenzioForzato = false;
@@ -63,7 +63,7 @@ setInterval(() => {
   const fermaDa = Date.now() - ultimoMovimento;
   if (fermaDa > 8000) segna(false);
   // Durante la pubblicità di YouTube il tempo della diretta è fermo: ricaricare presto ne farebbe partire altra.
-  const attesa = motivo ? 30_000 : 180_000;
+  const attesa = motivo ? 30_000 : 600_000;
   if (fermaDa > 20_000 && Date.now() - ultimoAvvio > attesa) { const m = motivo; caricaDiretta(); motivo = m; }
 }, 1000);
 
