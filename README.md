@@ -25,7 +25,8 @@ Dove Windows blocca l'exe, apri [Regia Schermo nel browser](https://ai-scuola.gi
 
 1. Collega lo schermo esterno, premi Windows+P e scegli "Estendi".
 2. Premi "Apri lo schermo" e, se serve, trascina la finestra sullo schermo esterno.
-3. In quella finestra premi "Avvia a tutto schermo". Per uscire premi Esc.
+3. Nella finestra di RaiPlay avvia la diretta, regola il volume e premi F11.
+4. Torna al pannello e premi "Avvia l'alternanza". Dopo 10 secondi compare il calendario: se il browser lo blocca, consenti i popup per questo sito.
 
 La versione web trasmette Rai News 24. Rai non consente di mostrarla dentro altri siti, quindi il pannello apre la pagina ufficiale di RaiPlay sullo schermo e, quando tocca al calendario, gli apre sopra una finestra che poi chiude. Per questo:
 
@@ -108,7 +109,8 @@ Where Windows blocks the exe, open [Regia Schermo in the browser](https://ai-scu
 
 1. Connect the external screen, press Windows+P and choose "Extend".
 2. Press "Apri lo schermo" (open the screen) and, if needed, drag the window to the external screen.
-3. In that window press "Avvia a tutto schermo" (start full screen). Press Esc to leave.
+3. In the RaiPlay window start the stream, set the volume and press F11.
+4. Go back to the panel and press "Avvia l'alternanza" (start alternating). The calendar appears after 10 seconds: if the browser blocks it, allow pop-ups for this site.
 
 The web version plays Rai News 24. Rai does not allow it to be shown inside other sites, so the panel opens the official RaiPlay page on the screen and, when it is the calendar's turn, opens a window on top of it and then closes it. For this reason:
 
