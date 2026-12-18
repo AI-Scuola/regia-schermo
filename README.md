@@ -203,3 +203,21 @@ With [Node.js](https://nodejs.org) 20.16 or later already installed, `npm start`
 After cloning, double-click `Attiva sincronizzazione.bat` to sync every commit with GitHub and block files that look confidential.
 
 Part of [AI a Scuola](https://github.com/AI-Scuola/aiascuola), a collection of software for schools.
+
+## Licenza e crediti
+
+Copyright © 2026 Enrico Bassi e Liceo Norberto Rosa.
+
+Regia Schermo è software libero, distribuito con licenza [EUPL-1.2](LICENSE) (European Union Public Licence): puoi usarlo, modificarlo e ridistribuirlo. Se distribuisci una versione modificata, o la fai usare ad altri in rete, devi renderne disponibile il codice con la stessa licenza o con una compatibile. Il programma è fornito senza garanzie. Il testo ufficiale in italiano è su [Joinup](https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12).
+
+La licenza non riguarda il logo del Liceo Norberto Rosa, né i componenti di terzi, che mantengono le proprie:
+
+- [hls.js](https://github.com/video-dev/hls.js) (Apache-2.0), testo in `public/hls-LICENZA.txt`.
+- Carattere Titillium Web: SIL Open Font License, testo in `public/font/LICENZA-OFL.txt`.
+- I marchi Rai e Google appartengono ai rispettivi titolari.
+
+### License and credits
+
+Copyright © 2026 Enrico Bassi e Liceo Norberto Rosa.
+
+Regia Schermo is free software, released under the [EUPL-1.2](LICENSE). The licence does not cover the Liceo Norberto Rosa logo or third-party components, which keep their own licences (listed above).

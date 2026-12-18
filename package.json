@@ -1,4 +1,6 @@
 {
+  "license": "EUPL-1.2",
+  "author": "Enrico Bassi e Liceo Norberto Rosa",
   "name": "regia-schermo",
   "version": "1.2.1",
   "private": true,
