@@ -73,9 +73,12 @@ let events = impegniDiEsempio(), calendarStatus = { source: 'esempio' }, refresh
 
 /** Legge il foglio senza accesso: deve essere visibile a chiunque abbia il link. */
 async function scaricaFoglio({ id, gid }) {
+  const indirizzo = `https://docs.google.com/spreadsheets/d/${id}/export?format=csv`;
   let r;
   try {
-    r = await leggiRete(`https://docs.google.com/spreadsheets/d/${id}/export?format=csv&gid=${gid}`);
+    r = await leggiRete(gid ? `${indirizzo}&gid=${gid}` : indirizzo);
+    // 400: quella scheda non esiste. Si legge la prima.
+    if (r.status === 400 && gid) r = await leggiRete(indirizzo);
   } catch (err) { throw new Error(`Google Fogli non raggiungibile (${err.message})`); }
   if (r.status === 401 || r.status === 403 || (r.status === 200 && !r.type.startsWith('text/csv'))) {
     throw new Error('Il foglio è riservato: va condiviso con “Chiunque abbia il link: Visualizzatore”');

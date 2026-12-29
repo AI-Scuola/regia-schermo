@@ -155,7 +155,7 @@ export function linkFoglio(valore) {
   try { u = new URL(String(valore).trim()); } catch { return null; }
   const id = u.pathname.match(/^\/spreadsheets\/(?:u\/\d+\/)?d\/([\w-]{20,})/)?.[1];
   if (u.protocol !== 'https:' || u.hostname !== 'docs.google.com' || !id) return null;
-  const gid = (u.hash + u.search).match(/gid=(\d+)/)?.[1] ?? '0';
+  const gid = (u.hash + u.search).match(/gid=(\d+)/)?.[1] ?? null; // null: la prima scheda, che non ha per forza il numero 0
   return { id, gid };
 }
 

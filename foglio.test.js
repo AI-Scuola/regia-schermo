@@ -50,5 +50,6 @@ test('titoli leggibili e luoghi separati', () => {
 test('accetta solo link di fogli Google', () => {
   const id = 'a'.repeat(33);
   assert.deepEqual(linkFoglio(`https://docs.google.com/spreadsheets/d/${id}/edit?pli=1&gid=12#gid=12`), { id, gid: '12' });
+  assert.deepEqual(linkFoglio(`https://docs.google.com/spreadsheets/d/${id}/edit?usp=sharing`), { id, gid: null });
   assert.equal(linkFoglio(`https://example.com/spreadsheets/d/${id}/edit`), null);
 });
