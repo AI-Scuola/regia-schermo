@@ -39,14 +39,17 @@ Remove-Item app.zip, node.zip
 Programma e Node.js finiscono nella cartella `RegiaSchermo` del tuo utente. Per avviare:
 
 ```powershell
-& "$HOME\RegiaSchermo\Avvia Regia.bat"
+cd "$HOME\RegiaSchermo"
+.\node\node.exe server.js --apri
 ```
 
 Per avere un'icona sul desktop, una volta sola:
 
 ```powershell
-$l = (New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Desktop') + '\Regia Schermo.lnk'); $l.TargetPath = "$HOME\RegiaSchermo\Avvia Regia.bat"; $l.Save()
+$l = (New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Desktop') + '\Regia Schermo.lnk'); $l.TargetPath = "$HOME\RegiaSchermo\node\node.exe"; $l.Arguments = 'server.js --apri'; $l.WorkingDirectory = "$HOME\RegiaSchermo"; $l.Save()
 ```
+
+L'icona avvia direttamente Node.js, che ha una firma digitale: usala al posto di `Avvia Regia.bat`, che il Controllo intelligente delle app di Windows può bloccare.
 
 Per aggiornare, chiudi il programma e usa questi comandi. Le impostazioni restano:
 
@@ -141,14 +144,17 @@ Remove-Item app.zip, node.zip
 The program and Node.js go into the `RegiaSchermo` folder of your user. To start:
 
 ```powershell
-& "$HOME\RegiaSchermo\Avvia Regia.bat"
+cd "$HOME\RegiaSchermo"
+.\node\node.exe server.js --apri
 ```
 
 To get a desktop icon, only once:
 
 ```powershell
-$l = (New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Desktop') + '\Regia Schermo.lnk'); $l.TargetPath = "$HOME\RegiaSchermo\Avvia Regia.bat"; $l.Save()
+$l = (New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Desktop') + '\Regia Schermo.lnk'); $l.TargetPath = "$HOME\RegiaSchermo\node\node.exe"; $l.Arguments = 'server.js --apri'; $l.WorkingDirectory = "$HOME\RegiaSchermo"; $l.Save()
 ```
+
+The icon starts Node.js directly, which is digitally signed: use it instead of `Avvia Regia.bat`, which Windows Smart App Control may block.
 
 To update, close the program and use these commands. Your settings are kept:
 
