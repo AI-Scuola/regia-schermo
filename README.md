@@ -22,11 +22,13 @@ Regia Schermo alterna su un unico schermo la diretta di Rai News 24 e gli impegn
 
 ### Installazione da terminale
 
-Non servono permessi di amministratore. Apri PowerShell dal menu Start, incolla questi comandi e premi Invio:
+Puoi installare dove vuoi, anche su una chiavetta, e non servono permessi di amministratore. Evita solo le cartelle di sistema, come `Programmi`.
+
+In Esplora file apri la cartella che preferisci, scrivi `powershell` nella barra dell'indirizzo e premi Invio. Nella finestra che si apre incolla questi comandi:
 
 ```powershell
-New-Item -ItemType Directory -Force "$HOME\RegiaSchermo\node"
-cd "$HOME\RegiaSchermo"
+New-Item -ItemType Directory -Force RegiaSchermo\node
+cd RegiaSchermo
 curl.exe --ssl-no-revoke -fL -o app.zip https://github.com/AI-Scuola/regia-schermo/archive/refs/heads/main.zip
 tar.exe -xf app.zip --strip-components=1
 curl.exe --ssl-no-revoke -fL -o node.zip https://nodejs.org/dist/v26.15.0/node-v26.15.0-win-x64.zip
@@ -36,28 +38,30 @@ Remove-Item app.zip, node.zip
 
 `--ssl-no-revoke` serve sulle reti che bloccano il controllo dei certificati revocati, dove altrimenti il download si ferma. Il certificato del sito viene comunque verificato.
 
-Programma e Node.js finiscono nella cartella `RegiaSchermo` del tuo utente. Per avviare:
+Programma e Node.js finiscono in una nuova cartella `RegiaSchermo`. Per avviare, nella stessa finestra:
 
 ```powershell
-cd "$HOME\RegiaSchermo"
 .\node\node.exe server.js --apri
 ```
 
-Per avere un'icona sul desktop, una volta sola:
+Per avere un'icona sul desktop, apri PowerShell dentro `RegiaSchermo` allo stesso modo e incolla:
 
 ```powershell
-$l = (New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Desktop') + '\Regia Schermo.lnk'); $l.TargetPath = "$HOME\RegiaSchermo\node\node.exe"; $l.Arguments = 'server.js --apri'; $l.WorkingDirectory = "$HOME\RegiaSchermo"; $l.Save()
+if (Test-Path node\node.exe) { $l = (New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Desktop') + '\Regia Schermo.lnk'); $l.TargetPath = "$PWD\node\node.exe"; $l.Arguments = 'server.js --apri'; $l.WorkingDirectory = "$PWD"; $l.Save() } else { 'Cartella sbagliata: apri PowerShell dentro RegiaSchermo' }
 ```
 
 L'icona avvia direttamente Node.js, che ha una firma digitale: usala al posto di `Avvia Regia.bat`, che il Controllo intelligente delle app di Windows può bloccare.
 
-Per aggiornare, chiudi il programma e usa questi comandi. Le impostazioni restano:
+Se sposti o rinomini la cartella il programma funziona ancora: ripeti solo il comando dell'icona, che ricorda il vecchio posto.
+
+Per aggiornare, chiudi il programma, apri PowerShell dentro `RegiaSchermo` e incolla. Le impostazioni restano:
 
 ```powershell
-cd "$HOME\RegiaSchermo"
-curl.exe --ssl-no-revoke -fL -o app.zip https://github.com/AI-Scuola/regia-schermo/archive/refs/heads/main.zip
-tar.exe -xf app.zip --strip-components=1
-Remove-Item app.zip
+if (Test-Path server.js) {
+  curl.exe --ssl-no-revoke -fL -o app.zip https://github.com/AI-Scuola/regia-schermo/archive/refs/heads/main.zip
+  tar.exe -xf app.zip --strip-components=1
+  Remove-Item app.zip
+} else { 'Cartella sbagliata: apri PowerShell dentro RegiaSchermo' }
 ```
 
 Per disinstallare, cancella la cartella `RegiaSchermo`.
@@ -127,11 +131,13 @@ Regia Schermo ("screen director") alternates the Rai News 24 live stream and the
 
 ### Installing from the terminal
 
-Administrator rights are not needed. Open PowerShell from the Start menu, paste these commands and press Enter:
+You can install it wherever you like, even on a USB stick, and administrator rights are not needed. Just avoid system folders such as `Program Files`.
+
+In File Explorer open the folder you prefer, type `powershell` in the address bar and press Enter. In the window that opens, paste these commands:
 
 ```powershell
-New-Item -ItemType Directory -Force "$HOME\RegiaSchermo\node"
-cd "$HOME\RegiaSchermo"
+New-Item -ItemType Directory -Force RegiaSchermo\node
+cd RegiaSchermo
 curl.exe --ssl-no-revoke -fL -o app.zip https://github.com/AI-Scuola/regia-schermo/archive/refs/heads/main.zip
 tar.exe -xf app.zip --strip-components=1
 curl.exe --ssl-no-revoke -fL -o node.zip https://nodejs.org/dist/v26.15.0/node-v26.15.0-win-x64.zip
@@ -141,28 +147,30 @@ Remove-Item app.zip, node.zip
 
 `--ssl-no-revoke` is needed on networks that block the check for revoked certificates, where the download would otherwise stop. The site's certificate is still verified.
 
-The program and Node.js go into the `RegiaSchermo` folder of your user. To start:
+The program and Node.js go into a new `RegiaSchermo` folder. To start, in the same window:
 
 ```powershell
-cd "$HOME\RegiaSchermo"
 .\node\node.exe server.js --apri
 ```
 
-To get a desktop icon, only once:
+To get a desktop icon, open PowerShell inside `RegiaSchermo` in the same way and paste:
 
 ```powershell
-$l = (New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Desktop') + '\Regia Schermo.lnk'); $l.TargetPath = "$HOME\RegiaSchermo\node\node.exe"; $l.Arguments = 'server.js --apri'; $l.WorkingDirectory = "$HOME\RegiaSchermo"; $l.Save()
+if (Test-Path node\node.exe) { $l = (New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Desktop') + '\Regia Schermo.lnk'); $l.TargetPath = "$PWD\node\node.exe"; $l.Arguments = 'server.js --apri'; $l.WorkingDirectory = "$PWD"; $l.Save() } else { 'Wrong folder: open PowerShell inside RegiaSchermo' }
 ```
 
 The icon starts Node.js directly, which is digitally signed: use it instead of `Avvia Regia.bat`, which Windows Smart App Control may block.
 
-To update, close the program and use these commands. Your settings are kept:
+If you move or rename the folder the program still works: just repeat the icon command, which remembers the old location.
+
+To update, close the program, open PowerShell inside `RegiaSchermo` and paste. Your settings are kept:
 
 ```powershell
-cd "$HOME\RegiaSchermo"
-curl.exe --ssl-no-revoke -fL -o app.zip https://github.com/AI-Scuola/regia-schermo/archive/refs/heads/main.zip
-tar.exe -xf app.zip --strip-components=1
-Remove-Item app.zip
+if (Test-Path server.js) {
+  curl.exe --ssl-no-revoke -fL -o app.zip https://github.com/AI-Scuola/regia-schermo/archive/refs/heads/main.zip
+  tar.exe -xf app.zip --strip-components=1
+  Remove-Item app.zip
+} else { 'Wrong folder: open PowerShell inside RegiaSchermo' }
 ```
 
 To uninstall, delete the `RegiaSchermo` folder.
