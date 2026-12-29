@@ -250,6 +250,7 @@ const actions = {
     if (!impegni.length) throw new UserError('Nel file non ci sono impegni');
     fs.writeFileSync(COPIA, csv);
     await refreshCalendar();
+    return { count: impegni.length };
   },
   async '/api/calendar/unlink'() {
     config.foglio = null;
@@ -293,8 +294,8 @@ const server = http.createServer(async (req, res) => {
         return json(403, { error: 'Richiesta non ammessa' });
       }
       if (!Object.hasOwn(actions, url.pathname)) return json(404, { error: 'Non trovato' });
-      await actions[url.pathname](await readJson(req));
-      return json(200, { ok: true });
+      const extra = await actions[url.pathname](await readJson(req));
+      return json(200, { ok: true, ...extra });
     }
     if (url.pathname === '/api/stream') {
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', Connection: 'keep-alive' });

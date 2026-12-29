@@ -44,7 +44,7 @@ function show() {
     copia: `In uso la copia del ${when}: ${c.count === 1 ? "un impegno" : `${c.count} impegni`}.`,
     nessuno: 'Foglio collegato, ma non ancora leggibile.',
   }[c.source];
-  $('cal-error').textContent = c.error ?? '';
+  $('cal-error').textContent = c.error && c.source === 'copia' ? `Il foglio collegato non si aggiorna: ${c.error}. Intanto lo schermo usa la copia.` : c.error ?? '';
   $('cal-error').hidden = !c.error;
   $('refresh').hidden = !c.linked;
   $('unlink').hidden = c.source === 'esempio';
@@ -83,7 +83,25 @@ $('refresh').onclick = () => post('/api/calendar/refresh');
 $('unlink').onclick = () => post('/api/calendar/unlink');
 $('copy').onchange = async e => {
   const file = e.target.files[0];
-  if (file) await post('/api/calendar/copy', { csv: await file.text() });
+  if (!file) return;
+  let esito = 'La regia non risponde: controlla che sia avviata.', ok = false;
+  try {
+    const dati = await file.arrayBuffer();
+    if (/\.xls[xm]?$/i.test(file.name) || new TextDecoder().decode(dati.slice(0, 2)) === 'PK') {
+      esito = 'Questo è un file Excel, non un CSV. Aprilo, scegli "Salva con nome" e il formato CSV, poi carica quello.';
+    } else {
+      let csv;
+      try { csv = new TextDecoder('utf-8', { fatal: true }).decode(dati); }
+      catch { csv = new TextDecoder('windows-1252').decode(dati); } // CSV salvato da Excel
+      const r = await fetch('/api/calendar/copy', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ csv }) });
+      const risposta = await r.json();
+      ok = r.ok;
+      esito = ok ? `Copia caricata: ${risposta.count === 1 ? "un impegno" : `${risposta.count} impegni`} da "${file.name}".` : `"${file.name}" non caricato. ${risposta.error}.`;
+    }
+  } catch { /* resta il messaggio predefinito */ }
+  $('copy-result').textContent = esito;
+  $('copy-result').classList.toggle('ko', !ok);
+  $('copy-result').hidden = false;
   e.target.value = '';
 };
 

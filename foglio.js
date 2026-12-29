@@ -5,7 +5,7 @@ const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'lug
 const pad = n => String(n).padStart(2, '0');
 export const chiaveGiorno = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
-export function leggiCsv(testo) {
+export function leggiCsv(testo, separatore = ',') {
   const righe = [[]];
   let campo = '', virgolette = false;
   for (let i = 0; i < testo.length; i++) {
@@ -15,7 +15,7 @@ export function leggiCsv(testo) {
       else if (testo[i + 1] === '"') { campo += '"'; i++; }
       else virgolette = false;
     } else if (c === '"') virgolette = true;
-    else if (c === ',') { righe.at(-1).push(campo); campo = ''; }
+    else if (c === separatore) { righe.at(-1).push(campo); campo = ''; }
     else if (c === '\n') { righe.at(-1).push(campo); campo = ''; righe.push([]); }
     else if (c !== '\r') campo += c;
   }
@@ -32,9 +32,13 @@ function dataValida(anno, mese, giorno, colonna) {
   return null;
 }
 
+const haMesi = righe => righe.some(r => r.some((c, i) => i > 0 && MESI.includes(c.trim().toLowerCase()) && /^20\d\d$/.test(r[i - 1].trim())));
+
 /** Restituisce tutti gli impegni: { date, title, location, start, end } con orari "HH:MM" o null. */
 export function leggiCalendario(csv) {
-  const righe = leggiCsv(csv.replace(/^\uFEFF/, ''));
+  const testo = csv.replace(/^\uFEFF/, '');
+  // Google separa con la virgola, Excel in italiano con il punto e virgola.
+  const righe = [',', ';', '\t'].map(s => leggiCsv(testo, s)).find(haMesi) ?? [];
   const impegni = [];
   let mese = null, prima = 0, mesi = 0;
   for (let r = 0; r < righe.length; r++) {
@@ -62,7 +66,7 @@ export function leggiCalendario(csv) {
     }
     r++;
   }
-  if (!mesi) throw new Error('Nel foglio non trovo i mesi: controlla che il link apra la scheda del calendario');
+  if (!mesi) throw new Error('Nel foglio non trovo i mesi: controlla che sia la scheda del calendario');
   return impegni;
 }
 

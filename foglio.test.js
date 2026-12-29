@@ -53,3 +53,13 @@ test('accetta solo link di fogli Google', () => {
   assert.deepEqual(linkFoglio(`https://docs.google.com/spreadsheets/d/${id}/edit?usp=sharing`), { id, gid: null });
   assert.equal(linkFoglio(`https://example.com/spreadsheets/d/${id}/edit`), null);
 });
+
+test('CSV salvato da Excel: punto e virgola o tabulazione', () => {
+  const griglia = [['', 2027, 'febbraio'], GIORNI.split(','), ['', 1, 2, 3, 4, 5, 6, 7], ['', '"Gita, tutto il giorno; pranzo al sacco"']];
+  for (const s of [';', '\t']) {
+    const [impegno, ...altri] = leggiCalendario(griglia.map(r => r.join(s)).join('\r\n'));
+    assert.equal(impegno.date, '2027-02-01');
+    assert.match(impegno.title, /^Gita, tutto il giorno; pranzo/);
+    assert.equal(altri.length, 0);
+  }
+});
